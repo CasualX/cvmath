@@ -151,6 +151,8 @@ assert_eq!(Vec2::<i32>::from((2, 3)), Vec2::from([2, 3]));
 
 `project(self, v)` where T: `Float`: Projection of `self` onto `v`.
 
+`reject(self, axis)` where T: `Float`: Rejection of `self` from `axis`.
+
 `project_sat(self, v)` where T: `Float`: Saturated projection of `self` onto `v`.
 
 `dot(self, rhs)`: Calculates the inner product.
@@ -217,6 +219,7 @@ assert_eq!(Vec2 { x: 0.0, y: 0.0 }, Vec2(0.0, 0.0).resize(2.0));
 assert_eq!(2.0, Vec2(2.0, 1.0).project_scalar(Vec2(3.0, 4.0)));
 assert_eq!(2.0, Vec2(2.0, 1.0).project(Vec2(3.0, 4.0)).len());
 assert_eq!(Vec2(-3.0, -4.0), Vec2(-5.0, -2.5).project(Vec2(3.0, 4.0)));
+assert_eq!(Vec2(0.0, 3.0), Vec2(5.0, 3.0).reject(Vec2(2.0, 0.0)));
 assert_eq!(Vec2(0.0, 0.0), Vec2(-5.0, -2.5).project_sat(Vec2(3.0, 4.0)));
 
 assert_eq!(2.2, Vec2(1.0, 2.0).project_scalar(Vec2(3.0, 4.0)));
@@ -1033,7 +1036,7 @@ macro_rules! vec {
 			}
 			/// Projection of `self` onto `v`.
 			///
-			/// <!--PROJECT-->
+			/// <!--PROJECT--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M40 160 L200 20 M196.6134 28.278343 L200 20 L191.34537 22.257729" stroke="white" /><path fill="none" d="M40 160 L360 120 M352.5579 124.96139 L360 120 L351.56564 117.02317" stroke="white" /><line x1="214.76923" y1="138.15384" x2="200" y2="20" stroke="white" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="194.92368" y1="140.63454" x2="192.44298" y2="120.78898" stroke="white" stroke-width="0.5" /><line x1="192.44298" y1="120.78898" x2="212.28854" y2="118.30828" stroke="white" stroke-width="0.5" /><path fill="none" d="M40 160 L214.76923 138.15384 M207.32715 143.11523 L214.76923 138.15384 L206.33487 135.177" stroke="red" stroke-width="1.5" /><circle cx="40" cy="160" r="2" fill="white" /><text x="205" y="25" fill="white">self</text><text x="340" y="142" fill="white">v</text><text x="219.76923" y="158.15384" fill="red">result</text></svg>
 			///
 			/// ```
 			/// use cvmath::{Vec2, Vec3};
@@ -1055,9 +1058,29 @@ macro_rules! vec {
 				}
 				v * (v.dot(self) / len_sqr)
 			}
+			/// Rejection of `self` from `axis`.
+			///
+			/// <!--REJECT--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M60 160 L220 20 M216.6134 28.278343 L220 20 L211.34537 22.257729" stroke="white" /><path fill="none" d="M60 160 L360 120 M352.59885 125.022224 L360 120 L351.54153 117.0924" stroke="white" /><line x1="60" y1="160" x2="235.54585" y2="136.59389" stroke="grey" stroke-width="0.5" /><line x1="235.54585" y1="136.59389" x2="220" y2="20" stroke="red" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="44.454147" y1="43.406113" x2="220" y2="20" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><path fill="none" d="M60 160 L44.454147 43.406113 M49.476368 50.807278 L44.454147 43.406113 L41.546543 51.86459" stroke="red" stroke-width="1.5" /><circle cx="60" cy="160" r="2" fill="white" /><circle cx="235.54585" cy="136.59389" r="2" fill="grey" /><text x="225" y="25" fill="white">self</text><text x="325" y="142" fill="white">axis</text><text x="240.54585" y="154.59389" fill="grey">project</text><text x="49.454147" y="48.406113" fill="red">result</text></svg>
+			///
+			/// ```
+			/// use cvmath::{Vec2, Vec3};
+			///
+			/// let this = Vec2 { x: 5.0, y: 3.0 };
+			/// let axis = Vec2 { x: 2.0, y: 0.0 };
+			/// assert_eq!(Vec2(0.0, 3.0), this.reject(axis));
+			///
+			/// let this = Vec3 { x: 3.0, y: 4.0, z: 5.0 };
+			/// let axis = Vec3 { x: 0.0, y: 0.0, z: 2.0 };
+			/// assert_eq!(Vec3(3.0, 4.0, 0.0), this.reject(axis));
+			/// ```
+			#[inline]
+			#[must_use]
+			pub fn reject(self, axis: Self) -> Self where T: Float {
+				self - self.project(axis)
+			}
 			/// Projection of `self` onto `v` clamped to `v`.
 			///
-			/// <!--PROJECT_SAT-->
+			/// <!--PROJECT_SAT--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="160" x2="344.91574" y2="89.634834" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><path fill="none" d="M40 160 L330 25 M324.43546 32.002563 L330 25 L321.05923 24.749908" stroke="white" /><line x1="344.91574" y1="89.634834" x2="330" y2="25" stroke="white" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><circle cx="344.91574" cy="89.634834" r="2" fill="grey" /><path fill="none" d="M40 160 L235 115 M228.10431 120.69644 L235 115 L226.30542 112.901306" stroke="red" stroke-width="1.5" /><circle cx="40" cy="160" r="2" fill="white" /><text x="335" y="30" fill="white">self</text><text x="220" y="137" fill="red">v = result</text><text x="269.91574" y="109.634834" fill="grey">unclamped</text></svg>
 			///
 			/// ```
 			/// use cvmath::Vec2;
@@ -1079,8 +1102,6 @@ macro_rules! vec {
 			///
 			/// <!--REFLECT_2D--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><line x1="140" y1="20" x2="175.29413" y2="161.17647" stroke="white" stroke-width="0.5" stroke-dasharray="5.0, 5.0" /><line x1="157.64706" y1="90.588234" x2="57.647064" y2="190.58823" stroke="white" stroke-width="0.5" stroke-dasharray="5.0, 5.0" /><line x1="57.647064" y1="190.58823" x2="175.29413" y2="161.17647" stroke="white" stroke-width="0.5" stroke-dasharray="5.0, 5.0" /><path fill="none" d="M40 120 L290 57.5 M283.209 63.320854 L290 57.5 L281.2687 55.559715" stroke="white" /><path fill="none" d="M40 120 L140 20 M137.17157 28.485283 L140 20 L131.51471 22.828426" stroke="white" /><path fill="none" d="M40 120 L175.29413 161.17647 M166.47609 162.67386 L175.29413 161.17647 L168.80537 155.02048" stroke="red" /><circle cx="157.64706" cy="90.588234" r="2" fill="white" /><text x="290" y="57.5" fill="white">v</text><text x="140" y="20" fill="white">self</text><text x="165.64706" y="100.588234" fill="white">p</text><text x="175.29413" y="161.17647" fill="red">result</text><text x="52.647064" y="175.58823" fill="white">-self</text><text x="151.76471" y="182.05882" fill="white">+p</text></svg>
 			///
-			/// <!--REFLECT_3D-->
-			///
 			/// ```
 			/// use cvmath::Vec2;
 			///
@@ -1097,8 +1118,6 @@ macro_rules! vec {
 			$($ops)*
 			/// Calculates the dot product.
 			///
-			/// <!--DOT-->
-			///
 			/// ```
 			/// use cvmath::Vec3;
 			///
@@ -1113,7 +1132,7 @@ macro_rules! vec {
 			}
 			/// Calculates the cosine of the angle between two vectors.
 			///
-			/// <!--COS_ANGLE-->
+			/// <!--COS_ANGLE--><svg width="400" height="205" viewBox="0 0 400 205" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M170 165 L310 165 M302 169 L310 165 L302 161" stroke="grey" /><path fill="none" d="M170 165 L259.99026 57.753777 M257.91214 66.453285 L259.99026 57.753777 L251.78378 61.31098" stroke="white" /><line x1="259.99026" y1="57.753777" x2="259.99026" y2="165" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="170" y1="165" x2="259.99026" y2="165" stroke="red" stroke-width="1.5" /><path fill="none" d="M218 165 A48 48 0 0 0 200.8538 128.22986" stroke="red" stroke-width="1.5" /><path d="M200.8538 128.22986 L208.14447 130.43124 L204.28775 135.0275 Z" fill="red" /><circle cx="170" cy="165" r="2" fill="white" /><text x="249.99026" y="49.753777" fill="white">self</text><text x="315" y="170" fill="grey">rhs</text><text x="20" y="25" fill="grey" font-size="11">|self| = |rhs| = 1</text><text x="205" y="185" fill="red">cos θ</text><text x="233.44154" y="135.41672" fill="red">θ</text></svg>
 			///
 			/// ```
 			/// use cvmath::Vec2;
@@ -1132,7 +1151,7 @@ macro_rules! vec {
 			}
 			/// Calculates the angle between two vectors.
 			///
-			/// <!--ANGLE-->
+			/// <!--ANGLE--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M80 170 L316.65182 106.58933 M309.9597 112.52358 L316.65182 106.58933 L307.88913 104.79618" stroke="white" /><path fill="none" d="M80 170 L143.39273 34.053833 M143.63701 42.994766 L143.39273 34.053833 L136.38655 39.613823" stroke="white" /><path fill="none" d="M136.0237 154.9885 A58 58 0 0 0 104.511856 117.43414" stroke="red" stroke-width="1.5" /><path d="M104.511856 117.43414 L112.12386 117.673546 L109.58816 123.1114 Z" fill="red" /><circle cx="80" cy="170" r="2" fill="white" /><text x="321.65182" y="111.58933" fill="white">self</text><text x="133.39273" y="26.053833" fill="white">rhs</text><text x="139.75146" y="119.862564" fill="red">θ</text></svg>
 			///
 			/// ```
 			/// use cvmath::Vec2;
@@ -1585,7 +1604,7 @@ vec!(Vec2 2 { x 0 T U X, y 1 T U Y } {
 	}
 	/// Calculates the polar angle.
 	///
-	/// <!--POLAR_ANGLE-->
+	/// <!--POLAR_ANGLE--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M80 160 L360 160 M352 164 L360 160 L352 156" stroke="grey" stroke-width="0.5" /><path fill="none" d="M80 160 L80 20 M84 28 L80 20 L76 28" stroke="grey" stroke-width="0.5" /><path fill="none" d="M80 160 L252.02193 39.548943 M247.76302 47.41416 L252.02193 39.548943 L243.1744 40.860947" stroke="white" /><path fill="none" d="M155 160 A75 75 0 0 0 141.4364 116.981766" stroke="red" stroke-width="1.5" /><path d="M141.4364 116.981766 L147.90889 120.9951 L142.99397 124.436554 Z" fill="red" /><circle cx="80" cy="160" r="2" fill="white" /><text x="340" y="178" fill="grey">+x</text><text x="88" y="25" fill="grey">+y</text><text x="257.0219" y="44.548943" fill="white">self</text><text x="170.60312" y="131.43295" fill="red">θ</text></svg>
 	///
 	/// ```
 	/// use cvmath::Vec2;
@@ -1601,6 +1620,8 @@ vec!(Vec2 2 { x 0 T U X, y 1 T U Y } {
 	/// Returns the signed angle between two 2D vectors.
 	///
 	/// The sign of the angle follows the right-hand rule (counter-clockwise is positive).
+	///
+	/// <!--SIGNED_ANGLE_2D--><svg width="400" height="210" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M180 105 L279.69385 151.488 M270.75293 151.73228 L279.69385 151.488 L274.13385 144.48183" stroke="white" /><path fill="none" d="M180 105 L261.7459 31.39563 M258.47726 39.721256 L261.7459 31.39563 L253.12422 33.776096" stroke="white" /><path fill="none" d="M232.56586 129.51186 A58 58 0 0 0 223.1024 66.19042" stroke="red" stroke-width="1.5" /><path d="M223.1024 66.19042 L230.01575 69.38504 L225.55688 73.399826 Z" fill="red" /><circle cx="180" cy="105" r="2" fill="white" /><text x="284.69385" y="166.488" fill="white">self</text><text x="271.7459" y="37.39563" fill="white">rhs</text><text x="261.0993" y="92.87963" fill="red">+θ</text><text x="25" y="195" fill="grey" font-size="11">reverse order gives −θ</text></svg>
 	///
 	/// ```
 	/// use cvmath::Vec2;
@@ -1650,7 +1671,7 @@ vec!(Vec2 2 { x 0 T U X, y 1 T U Y } {
 	///
 	/// Furthermore this area is signed; a positive value means the `rhs` is on the left side of `self` and a negative value means `rhs` is on the right side.
 	///
-	/// <!--CROSS_2D-->
+	/// <!--CROSS_2D--><svg width="400" height="210" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path d="M55 160 L330 70 L235 175 Z" fill="red" fill-opacity="0.12" /><path d="M55 160 L150 55 L330 70 Z" fill="red" fill-opacity="0.12" /><line x1="235" y1="175" x2="330" y2="70" stroke="red" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="150" y1="55" x2="330" y2="70" stroke="red" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><path fill="none" d="M55 160 L235 175 M226.69545 178.32181 L235 175 L227.35982 170.34946" stroke="white" /><path fill="none" d="M55 160 L150 55 M147.59883 63.61594 L150 55 L141.66655 58.24863" stroke="white" /><circle cx="55" cy="160" r="2" fill="white" /><text x="240" y="190" fill="white">self</text><text x="135" y="47" fill="white">rhs</text><text x="210" y="25" fill="red" font-size="11">signed area = self × rhs</text></svg>
 	///
 	/// ```
 	/// use cvmath::Vec2;
@@ -1678,6 +1699,8 @@ vec!(Vec2 2 { x 0 T U X, y 1 T U Y } {
 		self.x - self.y
 	}
 	/// Intercepts the vector with `x = constant` returning the y.
+	///
+	/// <!--Y_INTERCEPT--><svg width="400" height="210" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M55 175 L375 175 M367 179 L375 175 L367 171" stroke="grey" stroke-width="0.5" /><path fill="none" d="M55 175 L55 15 M59 23 L55 15 L51 23" stroke="grey" stroke-width="0.5" /><line x1="205" y1="25" x2="205" y2="190" stroke="grey" stroke-dasharray="5.0, 5.0" /><path fill="none" d="M55 175 L325 40 M319.63342 47.15542 L325 40 L316.05573 40" stroke="white" /><line x1="205" y1="175" x2="205" y2="100" stroke="red" stroke-width="1.5" /><line x1="201.25" y1="175" x2="208.75" y2="175" stroke="red" stroke-width="1.5" /><line x1="201.25" y1="100" x2="208.75" y2="100" stroke="red" stroke-width="1.5" /><circle cx="205" cy="100" r="3" fill="red" /><text x="350" y="195" fill="grey">+x</text><text x="65" y="20" fill="grey">+y</text><text x="330" y="45" fill="white">self</text><text x="217" y="92" fill="grey" font-size="11">x = constant</text><text x="217" y="137.5" fill="red" font-size="11">result = y</text></svg>
 	#[inline]
 	pub fn y_intercept(self, x: T) -> Option<T> {
 		if self.x != T::ZERO {
@@ -1688,6 +1711,8 @@ vec!(Vec2 2 { x 0 T U X, y 1 T U Y } {
 		}
 	}
 	/// Intercepts the vector with `y = constant` returning the x.
+	///
+	/// <!--X_INTERCEPT--><svg width="400" height="210" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M55 175 L375 175 M367 179 L375 175 L367 171" stroke="grey" stroke-width="0.5" /><path fill="none" d="M55 175 L55 15 M59 23 L55 15 L51 23" stroke="grey" stroke-width="0.5" /><line x1="40" y1="85" x2="360" y2="85" stroke="grey" stroke-dasharray="5.0, 5.0" /><path fill="none" d="M55 175 L235 25 M231.41498 33.19436 L235 25 L226.29349 27.04859" stroke="white" /><line x1="55" y1="85" x2="163" y2="85" stroke="red" stroke-width="1.5" /><line x1="55" y1="81.25" x2="55" y2="88.75" stroke="red" stroke-width="1.5" /><line x1="163" y1="81.25" x2="163" y2="88.75" stroke="red" stroke-width="1.5" /><circle cx="163" cy="85" r="3" fill="red" /><text x="350" y="195" fill="grey">+x</text><text x="65" y="20" fill="grey">+y</text><text x="240" y="30" fill="white">self</text><text x="175" y="77" fill="grey" font-size="11">y = constant</text><text x="81" y="107" fill="red" font-size="11">result = x</text></svg>
 	#[inline]
 	pub fn x_intercept(self, y: T) -> Option<T> {
 		if self.y != T::ZERO {
@@ -1717,7 +1742,7 @@ vec!(Vec3 3 { x 0 T U X, y 1 T U Y, z 2 T U Z } {
 	///
 	/// Effectively calculates the vector perpendicular to both inputs with direction according to the [right-hand rule](https://en.wikipedia.org/wiki/Right-hand_rule).
 	///
-	/// <!--CROSS_3D-->
+	/// <!--CROSS_3D--><svg width="400" height="210" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path d="M190 155 L255 103 L340 178 Z" fill="grey" fill-opacity="0.12" /><path d="M190 155 L105 80 L255 103 Z" fill="grey" fill-opacity="0.12" /><line x1="340" y1="178" x2="255" y2="103" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="105" y1="80" x2="255" y2="103" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><path fill="none" d="M190 155 L340 178 M331.48615 180.7413 L340 178 L332.69867 172.83371" stroke="white" /><path fill="none" d="M190 155 L105 80 M113.64519 82.293625 L105 80 L108.35222 88.29233" stroke="white" /><path fill="none" d="M190 155 L190 20 M194 28 L190 20 L186 28" stroke="red" stroke-width="1.5" /><circle cx="190" cy="155" r="2" fill="white" /><text x="345" y="183" fill="white">self</text><text x="80" y="72" fill="white">rhs</text><text x="198" y="25" fill="red">self × rhs</text><text x="210" y="145" fill="grey" font-size="11">right-hand rule</text></svg>
 	///
 	/// ```
 	/// use cvmath::Vec3;
@@ -1737,6 +1762,8 @@ vec!(Vec3 3 { x 0 T U X, y 1 T U Y, z 2 T U Z } {
 	/// Returns the signed angle between two 3D vectors around a given axis.
 	///
 	/// The sign of the angle is determined by the right-hand rule around the `axis`.
+	///
+	/// <!--SIGNED_ANGLE_3D--><svg width="400" height="220" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><polyline points="345.0 125.0 344.3 120.3 342.2 115.6 338.8 111.1 334.0 106.6 327.9 102.4 320.6 98.3 312.1 94.5 302.5 91.1 292.0 87.9 280.6 85.1 268.4 82.7 255.5 80.7 242.1 79.1 228.3 77.9 214.2 77.2 200.0 77.0 185.8 77.2 171.7 77.9 157.9 79.1 144.5 80.7 131.6 82.7 119.4 85.1 108.0 87.9 97.5 91.1 87.9 94.5 79.4 98.3 72.1 102.4 66.0 106.6 61.2 111.1 57.8 115.6 55.7 120.3 55.0 125.0 55.7 129.7 57.8 134.4 61.2 138.9 66.0 143.4 72.1 147.6 79.4 151.7 87.9 155.5 97.5 158.9 108.0 162.1 119.4 164.9 131.6 167.3 144.5 169.3 157.9 170.9 171.7 172.1 185.8 172.8 200.0 173.0 214.2 172.8 228.3 172.1 242.1 170.9 255.5 169.3 268.4 167.3 280.6 164.9 292.0 162.1 302.5 158.9 312.1 155.5 320.6 151.7 327.9 147.6 334.0 143.4 338.8 138.9 342.2 134.4 344.3 129.7 345.0 125.0" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" fill="none" /><path fill="none" d="M200 125 L342.79712 116.66489 M335.0438 121.12426 L342.79712 116.66489 L334.5776 113.137856" stroke="white" /><path fill="none" d="M200 125 L97.46952 91.058876 M106.32126 89.77564 L97.46952 91.058876 L103.80716 97.37032" stroke="white" /><path fill="none" d="M200 125 L200 20 M204 28 L200 20 L196 28" stroke="white" /><polyline points="342.8 116.7 340.8 113.5 338.0 110.3 334.7 107.2 330.7 104.2 326.2 101.3 321.0 98.6 315.3 95.9 309.0 93.4 302.3 91.0 295.0 88.7 287.3 86.7 279.2 84.8 270.8 83.1 262.0 81.6 252.9 80.3 243.6 79.2 234.1 78.3 224.4 77.7 214.6 77.2 204.7 77.0 194.9 77.0 185.0 77.3 175.2 77.7 165.5 78.4 156.0 79.3 146.7 80.4 137.6 81.7 128.9 83.2 120.4 84.9 112.4 86.8 104.7 88.8 97.5 91.1" stroke="red" stroke-width="1.5" fill="none" /><path d="M97.46952 91.058876 L104.12142 85.69676 L106.006996 91.39278 Z" fill="red" /><circle cx="200" cy="125" r="2" fill="white" /><text x="347.79712" y="128.66489" fill="white">self</text><text x="72.46952" y="83.058876" fill="white">rhs</text><text x="208" y="25" fill="white">+axis</text><text x="215" y="195" fill="red">+θ around axis</text></svg>
 	///
 	/// ```
 	/// use cvmath::Vec3;
@@ -1777,7 +1804,7 @@ vec!(Vec3 3 { x 0 T U X, y 1 T U Y, z 2 T U Z } {
 		if self.z != T::ZERO {
 			Vec2 {
 				x: self.x / self.z,
-				y: self.x / self.z,
+				y: self.y / self.z,
 			}
 		}
 		else { self.xy() }
