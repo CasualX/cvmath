@@ -1216,6 +1216,21 @@ macro_rules! vec {
 			pub fn vmax(self) -> T {
 				self.reduce(T::max)
 			}
+			/// Component-wise clamp to the inclusive `[min, max]` range.
+			///
+			/// ```
+			/// use cvmath::Vec2;
+			///
+			/// let this = Vec2 { x: -3, y: 5 };
+			/// let min = Vec2 { x: -1, y: 0 };
+			/// let max = Vec2 { x: 1, y: 4 };
+			/// assert_eq!(Vec2(-1, 4), this.clamp(min, max));
+			/// ```
+			#[inline]
+			#[must_use]
+			pub fn clamp(self, min: $vec<T>, max: $vec<T>) -> $vec<T> {
+				<Self as Extrema>::clamp(self, min, max)
+			}
 			/// Adds the scaled vector.
 			///
 			/// Equivalent to `self + (vec * scale)` with less rounding errors.
