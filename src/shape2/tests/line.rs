@@ -5,8 +5,8 @@ fn test_trace_random_lines() {
 	let mut rng = urandom::new();
 
 	for _ in 0..1000 {
-		let start = Point2(rng.next_f64(), rng.next_f64());
-		let end = Point2(rng.next_f64(), rng.next_f64());
+		let start = Point2(rng.uniform(-1.0..1.0), rng.uniform(-1.0..1.0));
+		let end = Point2(rng.uniform(-1.0..1.0), rng.uniform(-1.0..1.0));
 		let line = Line2(start, end);
 
 		// Skip zero-length lines
@@ -14,11 +14,10 @@ fn test_trace_random_lines() {
 			continue;
 		}
 
-		let t = rng.range(-0.5..1.5);
+		let t = rng.uniform(-0.5..1.5);
 		let target = lerp(start, end, t);
 
-		let origin = Point2(rng.next_f64(), rng.next_f64());
-		let origin = origin * 10.0;
+		let origin = deg(rng.uniform(0.0..360.0)).vec2() * rng.uniform(5.0..10.0);
 
 		// Skip degenerate cases
 		if Triangle2::points(start, end, origin).area() < 1e-6 {

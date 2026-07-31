@@ -776,12 +776,12 @@ fn test_inverse() {
 	let mut rng = urandom::seeded(42);
 
 	for _ in 0..1000 {
-		let fov_y = deg(rng.range(1.0..179.0));
+		let fov_y = deg(rng.uniform(1.0..179.0));
 
-		let aspect = rng.range(0.5..4.0);
+		let aspect = rng.uniform(0.5..4.0);
 
-		let near = rng.range(0.1..10.0);
-		let far = near + rng.range(10.0..100.0);
+		let near = rng.uniform(0.1..10.0);
+		let far = near + rng.uniform(10.0..100.0);
 
 		let hand = if rng.coin_flip() { Hand::RH } else { Hand::LH };
 		let clip = if rng.coin_flip() { Clip::NO } else { Clip::ZO };
@@ -790,10 +790,10 @@ fn test_inverse() {
 		let inv = mat.inverse();
 
 		let p = Vec4(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(near..far),
-			rng.range(0.1..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(near..far),
+			rng.uniform(0.1..10.0),
 		);
 
 		let projected = mat * p;

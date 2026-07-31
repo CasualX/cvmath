@@ -145,16 +145,16 @@ pub fn random_spheres() -> (&'static str, Scene) {
 	let mut rng = urandom::new();
 	for i in 0..100 {
 		let material = Material {
-			color: Vec3(rng.next_f32() - 1.0, rng.next_f32() - 1.0, rng.next_f32() - 1.0),
+			color: Vec3(rng.random::<f32>(), rng.random::<f32>(), rng.random::<f32>()),
 			emissive: Vec3::ZERO,
-			roughness: rng.next_f32() - 1.0,
-			metallic: rng.next_f32() - 1.0,
+			roughness: rng.random::<f32>(),
+			metallic: rng.random::<f32>(),
 		};
 		materials.push(material);
 
-		let radius = rng.range(0.1..1.0);
-		let z = rng.range(-5.0..5.0);
-		let x = rng.range(-4.0-(5.0-z)..4.0+(5.0-z));
+		let radius = rng.uniform(0.1..1.0);
+		let z = rng.uniform(-5.0..5.0);
+		let x = rng.uniform(-4.0-(5.0-z)..4.0+(5.0-z));
 		let position = Vec3(x, radius, z);
 		let object = Object {
 			shape: Shape3::Sphere(Sphere { center: position, radius }),

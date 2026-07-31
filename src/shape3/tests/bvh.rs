@@ -82,9 +82,9 @@ impl SphereField {
 		let mut spheres = Vec::with_capacity(config.sphere_count);
 		for _ in 0..config.sphere_count {
 			let center = Point3(
-				rng.range(region.mins.x + radius..region.maxs.x - radius),
-				rng.range(region.mins.y + radius..region.maxs.y - radius),
-				rng.range(region.mins.z + radius..region.maxs.z - radius),
+				rng.uniform(region.mins.x + radius..region.maxs.x - radius),
+				rng.uniform(region.mins.y + radius..region.maxs.y - radius),
+				rng.uniform(region.mins.z + radius..region.maxs.z - radius),
 			);
 			spheres.push(Sphere { center, radius });
 		}
@@ -95,13 +95,13 @@ impl SphereField {
 		for _ in 0..config.ray_count {
 			let origin = Point3(
 				region.mins.x - radius * 4.0,
-				rng.range(region.mins.y..region.maxs.y),
-				rng.range(region.mins.z..region.maxs.z),
+				rng.uniform(region.mins.y..region.maxs.y),
+				rng.uniform(region.mins.z..region.maxs.z),
 			);
 			let target = Point3(
 				region.maxs.x + radius * 4.0,
-				rng.range(region.mins.y..region.maxs.y),
-				rng.range(region.mins.z..region.maxs.z),
+				rng.uniform(region.mins.y..region.maxs.y),
+				rng.uniform(region.mins.z..region.maxs.z),
 			);
 			let direction = target - origin;
 			rays.push(Ray3::new(origin, direction, Interval(0.0, origin.distance(target))));

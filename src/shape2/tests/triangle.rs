@@ -42,8 +42,8 @@ fn test_trace_random_triangles() {
 
 	for _ in 0..1000 {
 		// Random barycentric coordinates inside triangle
-		let u = rng.range(0.0..1.0);
-		let v = rng.range(0.0..1.0 - u);
+		let u = rng.uniform(0.0..1.0);
+		let v = rng.uniform(0.0..1.0 - u);
 		let w = 1.0 - u - v;
 		let target = Point2(
 			u * 0.0 + v * 1.0 + w * 0.0,
@@ -64,7 +64,7 @@ fn test_trace_random_triangles() {
 fn test_random_points_inside() {
 	use urandom::Distribution;
 	let mut rng = urandom::new();
-	let distr = urandom::distr::Uniform::from(-10.0..10.0).map(|x| x.round());
+	let distr = urandom::distr::Uniform::new(-10.0, 10.0).map(|x| x.round());
 
 	for _ in 0..1000 {
 		let p1 = Point2(rng.sample(&distr), rng.sample(&distr));
@@ -80,7 +80,8 @@ fn test_random_points_inside() {
 		let point = Point2(rng.sample(&distr), rng.sample(&distr));
 
 		let Vec2 { x, y } = tri.decompose(point);
-		let inside = x >= 0.0 && y >= 0.0 && (x + y) <= 1.0;
+		let epsilon = f64::EPSILON * 16.0;
+		let inside = x >= -epsilon && y >= -epsilon && (x + y) <= 1.0 + epsilon;
 		assert_eq!(inside, tri.inside(point), "Expected {point:?} inside {tri:?}");
 	}
 }

@@ -579,7 +579,7 @@ impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Complex<T> {
 fn test_fmt() {
 	let mut rng = urandom::new();
 	for _ in 0..100 {
-		let complex = Complex(rng.next_f32() * 2.0 - 1.0, rng.next_f32() * 2.0 - 1.0);
+		let complex = Complex(rng.uniform(-1.0..1.0), rng.uniform(-1.0..1.0));
 		let parsed: Complex<f32> = format!("{complex:E}").parse().unwrap();
 		assert_eq!(complex, parsed);
 	}

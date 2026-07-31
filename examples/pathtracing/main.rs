@@ -102,8 +102,8 @@ impl Image {
 }
 
 fn rng_circle(rng: &mut urandom::Random<impl urandom::Rng>, radius: f32) -> Vec2<f32> {
-	let v = deg(rng.range(0.0..360.0)).vec2();
-	let r = radius * (rng.next_f32() - 1.0).sqrt();
+	let v = deg(rng.uniform(0.0..360.0)).vec2();
+	let r = radius * rng.random::<f32>().sqrt();
 	return v * r;
 }
 
@@ -120,8 +120,8 @@ fn ray_setup(scene: &Scene, x: i32, y: i32, rng: &mut urandom::Random<impl urand
 	// Anti-aliasing jitter
 	let (mut x, mut y) = (x as f32, y as f32);
 	if scene.image.nsamples > 1 {
-		x += rng.range(-0.5..0.5);
-		y += rng.range(-0.5..0.5);
+		x += rng.uniform(-0.5..0.5);
+		y += rng.uniform(-0.5..0.5);
 	}
 
 	let u = (x + 0.5) / scene.image.width as f32;
@@ -175,8 +175,7 @@ fn fresnel_schlick(f0: Vec3f, cos_theta: f32) -> Vec3f {
 }
 
 fn random_chance(probability: f32, rng: &mut urandom::Random<impl urandom::Rng>) -> bool {
-	// next_f32() returns in range of [1.0, 2.0)
-	rng.next_f32() - 1.0 < probability
+	rng.random::<f32>() < probability
 }
 
 fn sample(scene: &Scene, x: i32, y: i32) -> Vec3<u8> {

@@ -87,8 +87,8 @@ impl CircleField {
 		let mut circles = Vec::with_capacity(config.circle_count);
 		for _ in 0..config.circle_count {
 			let center = Point2(
-				rng.range(region.mins.x + radius..region.maxs.x - radius),
-				rng.range(region.mins.y + radius..region.maxs.y - radius),
+				rng.uniform(region.mins.x + radius..region.maxs.x - radius),
+				rng.uniform(region.mins.y + radius..region.maxs.y - radius),
 			);
 			circles.push(Circle { center, radius });
 		}
@@ -97,7 +97,7 @@ impl CircleField {
 
 		let mut rays = Vec::with_capacity(config.ray_count);
 		for _ in 0..config.ray_count {
-			let target = Point2(region.maxs.x, rng.range(region.mins.y..region.maxs.y));
+			let target = Point2(region.maxs.x, rng.uniform(region.mins.y..region.maxs.y));
 			let ray = Ray2::new(origin, target - origin, Interval(0.0, origin.distance(target)));
 			rays.push(ray);
 		}

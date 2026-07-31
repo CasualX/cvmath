@@ -850,24 +850,24 @@ fn test_inverse() {
 
 	for _ in 0..1000 {
 		let x = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let y = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let z = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let t = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 
 		let mat = Transform3::compose(x, y, z, t);
@@ -875,9 +875,9 @@ fn test_inverse() {
 		let _identity = mat * inv;
 
 		let p = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-1.0..1.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-1.0..1.0),
 		);
 		let projected = mat * p;
 		let unprojected = inv * projected;

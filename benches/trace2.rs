@@ -11,10 +11,10 @@ fn bench_trace2_random_bounds(b: &mut Bencher) {
 	let mut rng = urandom::new();
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
-		let x1 = rng.range(-100.0..100.0);
-		let y1 = rng.range(-100.0..100.0);
-		let x2 = rng.range(-100.0..100.0);
-		let y2 = rng.range(-100.0..100.0);
+		let x1 = rng.uniform(-100.0..100.0);
+		let y1 = rng.uniform(-100.0..100.0);
+		let x2 = rng.uniform(-100.0..100.0);
+		let y2 = rng.uniform(-100.0..100.0);
 		let bounds = Bounds2(Point2(x1, y1), Point2(x2, y2)).norm();
 
 		// Skip degenerate bounds
@@ -22,12 +22,12 @@ fn bench_trace2_random_bounds(b: &mut Bencher) {
 			return None;
 		}
 
-		let tx = rng.range(bounds.mins.x..bounds.maxs.x);
-		let ty = rng.range(bounds.mins.y..bounds.maxs.y);
+		let tx = rng.uniform(bounds.mins.x..bounds.maxs.x);
+		let ty = rng.uniform(bounds.mins.y..bounds.maxs.y);
 		let target = Point2(tx, ty);
 
-		let dir = deg(rng.range(0.0..360.0)).vec2();
-		let origin = dir * rng.range(200.0..1000.0);
+		let dir = deg(rng.uniform(0.0..360.0)).vec2();
+		let origin = dir * rng.uniform(200.0..1000.0);
 
 		let direction = (target - origin).norm();
 		let ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };
@@ -46,13 +46,13 @@ fn bench_trace2_random_circles(b: &mut Bencher) {
 	let mut rng = urandom::new();
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
-		let center = Point2(rng.next_f64() * 50.0, rng.next_f64() * 50.0);
-		let radius = rng.range(1.0..50.0);
+		let center = Point2(rng.uniform(-50.0..50.0), rng.uniform(-50.0..50.0));
+		let radius = rng.uniform(1.0..50.0);
 		let circle = Circle { center, radius };
 		let bounds = circle.bounds();
 
-		let tx = rng.range(bounds.mins.x..bounds.maxs.x);
-		let ty = rng.range(bounds.mins.y..bounds.maxs.y);
+		let tx = rng.uniform(bounds.mins.x..bounds.maxs.x);
+		let ty = rng.uniform(bounds.mins.y..bounds.maxs.y);
 		let target = Point2(tx, ty);
 
 		// Skip points outside the circle
@@ -61,8 +61,8 @@ fn bench_trace2_random_circles(b: &mut Bencher) {
 			return None;
 		}
 
-		let dir = deg(rng.range(0.0..360.0)).vec2();
-		let origin = dir * rng.range(200.0..1000.0);
+		let dir = deg(rng.uniform(0.0..360.0)).vec2();
+		let origin = center + dir * rng.uniform(200.0..1000.0);
 
 		let direction = (target - origin).norm();
 		let ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };
@@ -81,8 +81,8 @@ fn bench_trace2_random_lines(b: &mut Bencher) {
 	let mut rng = urandom::new();
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
-		let start = Point2(rng.next_f64() * 50.0, rng.next_f64() * 50.0);
-		let end = Point2(rng.next_f64() * 50.0, rng.next_f64() * 50.0);
+		let start = Point2(rng.uniform(-50.0..50.0), rng.uniform(-50.0..50.0));
+		let end = Point2(rng.uniform(-50.0..50.0), rng.uniform(-50.0..50.0));
 		let line = Line2(start, end);
 
 		// Skip zero-length lines
@@ -90,10 +90,10 @@ fn bench_trace2_random_lines(b: &mut Bencher) {
 			return None;
 		}
 
-		let t = rng.range(-0.5..1.5);
+		let t = rng.uniform(-0.5..1.5);
 		let target = lerp(start, end, t);
 
-		let origin = Point2(rng.next_f64() * 50.0, rng.next_f64() * 50.0);
+		let origin = deg(rng.uniform(0.0..360.0)).vec2() * rng.uniform(200.0..1000.0);
 
 		let direction = (target - origin).norm();
 		let ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };
@@ -113,13 +113,13 @@ fn bench_trace2_random_planes(b: &mut Bencher) {
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
 		// Random plane
-		let normal = Vec2(rng.next_f64(), rng.next_f64()).norm();
-		let distance: f64 = rng.next();
+		let normal = deg(rng.uniform(0.0..360.0)).vec2();
+		let distance = rng.uniform(0.0..10.0);
 		let plane = Plane2 { normal, distance };
 
 		// Trace towards the plane
-		let origin = normal * (distance + rng.next_f64());
-		let direction = -(normal + Vec2(rng.range(-0.5..0.5), rng.range(-0.5..0.5))).norm();
+		let origin = normal * (distance + rng.uniform(0.1..1.0));
+		let direction = -(normal + Vec2(rng.uniform(-0.5..0.5), rng.uniform(-0.5..0.5))).norm();
 		let ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };
 
 		Some((plane, ray))
@@ -138,8 +138,8 @@ fn bench_trace2_random_triangles(b: &mut Bencher) {
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
 		// Random barycentric coordinates inside triangle
-		let u = rng.range(0.0..1.0);
-		let v = rng.range(0.0..1.0 - u);
+		let u = rng.uniform(0.0..1.0);
+		let v = rng.uniform(0.0..1.0 - u);
 		let w = 1.0 - u - v;
 		let target = Point2(
 			u * 0.0 + v * 1.0 + w * 0.0,
@@ -184,8 +184,8 @@ impl CircleField {
 		let circles = (0..config.circle_count)
 			.map(|_| Circle {
 				center: Point2(
-					rng.range(region.mins.x + config.radius..region.maxs.x - config.radius),
-					rng.range(region.mins.y + config.radius..region.maxs.y - config.radius),
+					rng.uniform(region.mins.x + config.radius..region.maxs.x - config.radius),
+					rng.uniform(region.mins.y + config.radius..region.maxs.y - config.radius),
 				),
 				radius: config.radius,
 			})
@@ -193,7 +193,7 @@ impl CircleField {
 		let bvh = Bvh2::build(circles.iter().map(Circle::bounds).enumerate());
 		let rays = (0..config.ray_count)
 			.map(|_| {
-				let target = Point2(unit * 3.0, rng.range(-unit * 0.5..unit * 0.5));
+				let target = Point2(unit * 3.0, rng.uniform(-unit * 0.5..unit * 0.5));
 				Ray2::new(Point2::ZERO, target, Interval(0.0, f32::INFINITY))
 			})
 			.collect();

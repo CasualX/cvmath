@@ -79,13 +79,13 @@ fn test_trace_random_planes() {
 
 	for _ in 0..1000 {
 		// Random plane
-		let normal = Vec3(rng.next_f32(), rng.next_f32(), rng.next_f32()).norm();
-		let distance = rng.next_f32() * 10.0;
+		let normal = Vec3(rng.random(), rng.random(), rng.random()).norm();
+		let distance = rng.uniform(0.0..10.0);
 		let plane = Plane3(normal, -distance);
 
 		// Trace away from the plane: start just outside the plane on the normal side
-		let origin = normal * (distance + rng.next_f32());
-		let direction = (normal + Vec3(rng.range(-0.5..0.5), rng.range(-0.5..0.5), rng.range(-0.5..0.5))).norm();
+		let origin = normal * (distance + rng.uniform(0.1..1.0));
+		let direction = (normal + Vec3(rng.uniform(-0.5..0.5), rng.uniform(-0.5..0.5), rng.uniform(-0.5..0.5))).norm();
 		let mut ray = Ray3 { origin, direction, distance: Interval(0.0, f32::INFINITY) };
 
 		// Should not hit

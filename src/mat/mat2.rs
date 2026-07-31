@@ -691,18 +691,18 @@ fn test_inverse() {
 	let mut rng = urandom::seeded(42);
 
 	for _ in 0..1000 {
-		let a11 = rng.range(-10.0..10.0);
-		let a12 = rng.range(-10.0..10.0);
-		let a21 = rng.range(-10.0..10.0);
-		let a22 = rng.range(-10.0..10.0);
+		let a11 = rng.uniform(-10.0..10.0);
+		let a12 = rng.uniform(-10.0..10.0);
+		let a21 = rng.uniform(-10.0..10.0);
+		let a22 = rng.uniform(-10.0..10.0);
 
 		let mat = Mat2(a11, a12, a21, a22);
 		let inv = mat.inverse();
 		let _identity = mat * inv;
 
 		let p = Vec2(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let projected = mat * p;
 		let unprojected = inv * projected;

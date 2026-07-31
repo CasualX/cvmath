@@ -38,27 +38,27 @@ trait Value: Copy {
 }
 impl Value for i32 {
 	fn next<R: urandom::Rng>(rng: &mut urandom::Random<R>) -> Self {
-		rng.range(-1000..1000)
+		rng.uniform(-1000..1000)
 	}
 }
 impl Value for f32 {
 	fn next<R: urandom::Rng>(rng: &mut urandom::Random<R>) -> Self {
-		(rng.range(-100.0..100.0) * 64.0).round() / 64.0
+		(rng.uniform(-100.0..100.0) * 64.0).round() / 64.0
 	}
 }
 impl Value for f64 {
 	fn next<R: urandom::Rng>(rng: &mut urandom::Random<R>) -> Self {
-		(rng.range(-1000.0..1000.0) * 1024.0).round() / 1024.0
+		(rng.uniform(-1000.0..1000.0) * 1024.0).round() / 1024.0
 	}
 }
 impl Value for Angle<f32> {
 	fn next<R: urandom::Rng>(rng: &mut urandom::Random<R>) -> Self {
-		Angle::deg(rng.range(-360.0..360.0).round())
+		Angle::deg(rng.uniform(-360.0..360.0).round())
 	}
 }
 impl Value for Angle<f64> {
 	fn next<R: urandom::Rng>(rng: &mut urandom::Random<R>) -> Self {
-		Angle::deg(rng.range(-360.0..360.0).round())
+		Angle::deg(rng.uniform(-360.0..360.0).round())
 	}
 }
 impl Value for bool {

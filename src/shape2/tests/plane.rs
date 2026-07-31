@@ -77,12 +77,12 @@ fn test_intersect_random_planes() {
 	let epsilon = f32::EPSILON as f64;
 
 	for _ in 0..1000 {
-		let x1 = rng.range(-256.0..256.0).round();
-		let y1 = rng.range(-256.0..256.0).round();
-		let x2 = rng.range(-256.0..256.0).round();
-		let y2 = rng.range(-256.0..256.0).round();
-		let d1 = rng.range(-256.0..256.0);
-		let d2 = rng.range(-256.0..256.0);
+		let x1 = rng.uniform(-256.0..256.0).round();
+		let y1 = rng.uniform(-256.0..256.0).round();
+		let x2 = rng.uniform(-256.0..256.0).round();
+		let y2 = rng.uniform(-256.0..256.0).round();
+		let d1 = rng.uniform(-256.0..256.0);
+		let d2 = rng.uniform(-256.0..256.0);
 
 		let norm1 = Vec2(x1, y1).norm();
 		let norm2 = Vec2(x2, y2).norm();
@@ -119,13 +119,13 @@ fn test_trace_random_planes() {
 
 	for _ in 0..1000 {
 		// Random plane
-		let normal = Vec2(rng.next_f64(), rng.next_f64()).norm();
-		let distance: f64 = rng.next();
+		let normal = deg(rng.uniform(0.0..360.0)).vec2();
+		let distance = rng.uniform(0.0..10.0);
 		let plane = Plane2 { normal, distance };
 
 		// Trace away from the plane: start just outside the plane on the normal side
-		let origin = normal * (distance + rng.next_f64());
-		let direction = (normal + Vec2(rng.range(-0.5..0.5), rng.range(-0.5..0.5))).norm();
+		let origin = normal * (distance + rng.uniform(0.1..1.0));
+		let direction = (normal + Vec2(rng.uniform(-0.5..0.5), rng.uniform(-0.5..0.5))).norm();
 		let mut ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };
 
 		// Should not hit

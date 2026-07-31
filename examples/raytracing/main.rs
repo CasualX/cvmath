@@ -153,8 +153,8 @@ const SKY_MATERIAL: Material = Material {
 };
 
 fn rng_circle(rng: &mut urandom::Random<impl urandom::Rng>, radius: f32) -> Vec2<f32> {
-	let v = deg(rng.range(0.0..360.0)).vec2();
-	let r = radius * (rng.range(0.0f32..1.0)).sqrt();
+	let v = deg(rng.uniform(0.0..360.0)).vec2();
+	let r = radius * (rng.uniform(0.0f32..1.0)).sqrt();
 	return v * r;
 }
 
@@ -171,8 +171,8 @@ fn ray_setup(scene: &Scene, x: i32, y: i32, rng: &mut urandom::Random<impl urand
 	// Anti-aliasing jitter
 	let (mut x, mut y) = (x as f32, y as f32);
 	if scene.image.nsamples > 1 {
-		x += rng.range(-0.5..0.5);
-		y += rng.range(-0.5..0.5);
+		x += rng.uniform(-0.5..0.5);
+		y += rng.uniform(-0.5..0.5);
 	}
 
 	let u = (x + 0.5) / scene.image.width as f32;
@@ -224,7 +224,7 @@ fn pixel_color(scene: &Scene, x: i32, y: i32) -> Vec3<f32> {
 
 				// Check if the hit point is lit by the light source
 				let light = &scene.world.light;
-				let light_at = light.pos + Vec3::from([(); 3].map(|_| rng.range(-light.radius..light.radius)));
+				let light_at = light.pos + Vec3::from([(); 3].map(|_| rng.uniform(-light.radius..light.radius)));
 				let light_dir = (light_at - hit.point).norm();
 				let is_lit = Ray3(hit.point, light_dir, Interval(RAY_EPSILON, f32::INFINITY)).trace(&scene.world).is_none();
 

@@ -5,13 +5,13 @@ fn test_trace_random_circles() {
 	let mut rng = urandom::new();
 
 	for _ in 0..1000 {
-		let center = Point2(rng.next_f64() * 50.0, rng.next_f64() * 50.0).round();
-		let radius = rng.range(1.0..50.0).round();
+		let center = Point2(rng.uniform(-50.0..50.0), rng.uniform(-50.0..50.0)).round();
+		let radius = rng.uniform(1.0..50.0).round();
 		let circle = Circle { center, radius };
 		let bounds = circle.bounds();
 
-		let tx = rng.range(bounds.mins.x..bounds.maxs.x);
-		let ty = rng.range(bounds.mins.y..bounds.maxs.y);
+		let tx = rng.uniform(bounds.mins.x..bounds.maxs.x);
+		let ty = rng.uniform(bounds.mins.y..bounds.maxs.y);
 		let target = Point2(tx, ty);
 
 		// Skip points outside the circle
@@ -20,8 +20,8 @@ fn test_trace_random_circles() {
 			continue;
 		}
 
-		let v = deg(rng.range(0.0..360.0)).vec2();
-		let origin = (v * rng.range(200.0..1000.0)).round();
+		let v = deg(rng.uniform(0.0..360.0)).vec2();
+		let origin = (center + v * rng.uniform(200.0..1000.0)).round();
 
 		let direction = (target - origin).norm();
 		let mut ray = Ray2 { origin, direction, distance: Interval(0.0, f64::INFINITY) };

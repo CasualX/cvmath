@@ -26,7 +26,7 @@ impl Trace2<f32> for Collection {
 }
 
 fn main() {
-	let seed: u32 = urandom::new().next_u32();
+	let seed: u32 = urandom::new().random();
 	// let seed: u32 = 0x583d44f0; // Ray starts inside sphere clipped by triangle
 	// let seed: u32 = 0xe2c551aa; // Ray starts inside sphere clipped by triangle
 	// let seed: u32 = 0xeff6f32f; // Ray starts inside triangle
@@ -69,10 +69,10 @@ fn main() {
 		draw_shape(&mut svg, shape);
 	}
 
-	let start_angle = deg(rand.range(0.0..360.0));
+	let start_angle = deg(rand.uniform(0.0..360.0));
 	let angle_step = Angle::TAU / NRAYS as f32;
 
-	let origin = Point2(rand.range(10.0..WIDTH - 10.0), rand.range(10.0..HEIGHT - 10.0));
+	let origin = Point2(rand.uniform(10.0..WIDTH - 10.0), rand.uniform(10.0..HEIGHT - 10.0));
 
 	for ray_index in 0..NRAYS {
 		let mut ray = Ray2 {
@@ -110,31 +110,31 @@ fn main() {
 }
 
 fn random_shape(rand: &mut urandom::Random<impl urandom::Rng>) -> Shape2<f32> {
-	let x = rand.range(50.0..WIDTH - 50.0);
-	let y = rand.range(50.0..HEIGHT - 50.0);
+	let x = rand.uniform(50.0..WIDTH - 50.0);
+	let y = rand.uniform(50.0..HEIGHT - 50.0);
 
-	match rand.range(0..4) {
+	match rand.uniform(0..4) {
 		0 => {
-			let dx = rand.range(-100.0..100.0);
-			let dy = rand.range(-100.0..100.0);
+			let dx = rand.uniform(-100.0..100.0);
+			let dy = rand.uniform(-100.0..100.0);
 			Shape2::Line(Line2 {
 				start: Point2(x, y),
 				end: Point2(x + dx, y + dy),
 			})
 		}
 		1 => {
-			let dx = rand.range(-100.0..100.0);
-			let dy = rand.range(-100.0..100.0);
+			let dx = rand.uniform(-100.0..100.0);
+			let dy = rand.uniform(-100.0..100.0);
 			Shape2::Bounds(Bounds2 {
 				mins: Point2(x, y),
 				maxs: Point2(x + dx, y + dy),
 			}.norm())
 		}
 		2 => {
-			let ux = rand.range(-100.0..100.0);
-			let uy = rand.range(-100.0..100.0);
-			let vx = rand.range(-100.0..100.0);
-			let vy = rand.range(-100.0..100.0);
+			let ux = rand.uniform(-100.0..100.0);
+			let uy = rand.uniform(-100.0..100.0);
+			let vx = rand.uniform(-100.0..100.0);
+			let vy = rand.uniform(-100.0..100.0);
 			Shape2::Triangle(Triangle2(
 				Point2(x, y),
 				Point2(ux, uy),
@@ -142,7 +142,7 @@ fn random_shape(rand: &mut urandom::Random<impl urandom::Rng>) -> Shape2<f32> {
 			).norm())
 		}
 		3 => {
-			let radius = rand.range(10.0..40.0);
+			let radius = rand.uniform(10.0..40.0);
 			Shape2::Circle(Circle {
 				center: Point2(x, y),
 				radius,

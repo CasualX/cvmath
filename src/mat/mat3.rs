@@ -773,24 +773,24 @@ fn test_inverse() {
 	let mut rng = urandom::seeded(42);
 
 	for _ in 0..1000 {
-		let a11 = rng.range(-10.0..10.0);
-		let a12 = rng.range(-10.0..10.0);
-		let a13 = rng.range(-10.0..10.0);
-		let a21 = rng.range(-10.0..10.0);
-		let a22 = rng.range(-10.0..10.0);
-		let a23 = rng.range(-10.0..10.0);
-		let a31 = rng.range(-10.0..10.0);
-		let a32 = rng.range(-10.0..10.0);
-		let a33 = rng.range(-10.0..10.0);
+		let a11 = rng.uniform(-10.0..10.0);
+		let a12 = rng.uniform(-10.0..10.0);
+		let a13 = rng.uniform(-10.0..10.0);
+		let a21 = rng.uniform(-10.0..10.0);
+		let a22 = rng.uniform(-10.0..10.0);
+		let a23 = rng.uniform(-10.0..10.0);
+		let a31 = rng.uniform(-10.0..10.0);
+		let a32 = rng.uniform(-10.0..10.0);
+		let a33 = rng.uniform(-10.0..10.0);
 
 		let mat = Mat3(a11, a12, a13, a21, a22, a23, a31, a32, a33);
 		let inv = mat.inverse();
 		let _identity = mat * inv;
 
 		let p = Vec3(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 
 		let projected = mat * p;

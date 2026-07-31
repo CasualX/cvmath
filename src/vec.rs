@@ -1535,10 +1535,22 @@ macro_rules! vec {
 		}
 		#[cfg(feature = "urandom")]
 		impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<$vec<T>> for $vec<urandom::distr::Uniform<T>> {
+			#[track_caller]
+			#[inline]
+			fn new(low: $vec<T>, high: $vec<T>) -> Self {
+				$(let $field = urandom::distr::Uniform::new(low.$field, high.$field);)*
+				$vec { $($field),+ }
+			}
 			#[inline]
 			fn try_new(low: $vec<T>, high: $vec<T>) -> Result<Self, urandom::distr::UniformError> {
 				$(let $field = urandom::distr::Uniform::try_new(low.$field, high.$field)?;)*
 				Ok($vec { $($field),+ })
+			}
+			#[track_caller]
+			#[inline]
+			fn new_inclusive(low: $vec<T>, high: $vec<T>) -> Self {
+				$(let $field = urandom::distr::Uniform::new_inclusive(low.$field, high.$field);)*
+				$vec { $($field),+ }
 			}
 			#[inline]
 			fn try_new_inclusive(low: $vec<T>, high: $vec<T>) -> Result<Self, urandom::distr::UniformError> {

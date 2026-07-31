@@ -67,9 +67,9 @@ fn test_trace_random_triangles() {
 
 	for _ in 0..1000 {
 		// Random triangle
-		let p1 = Point3(rng.next_f32(), rng.next_f32(), rng.next_f32());
-		let p2 = Point3(rng.next_f32(), rng.next_f32(), rng.next_f32());
-		let p3 = Point3(rng.next_f32(), rng.next_f32(), rng.next_f32());
+		let p1 = Point3(rng.random::<f32>(), rng.random::<f32>(), rng.random::<f32>());
+		let p2 = Point3(rng.random::<f32>(), rng.random::<f32>(), rng.random::<f32>());
+		let p3 = Point3(rng.random::<f32>(), rng.random::<f32>(), rng.random::<f32>());
 		let triangle = Triangle3::points(p1, p2, p3);
 
 		// Skip degenerate triangles
@@ -87,8 +87,8 @@ fn test_trace_random_triangles() {
 		assert!(hit.is_none(), "Ray should not hit the triangle when moving away from it");
 
 		// Sample random point on the plane nearby the triangle
-		let x = rng.range(-0.5..1.5);
-		let y = rng.range(-0.5..1.5);
+		let x = rng.uniform(-0.5..1.5);
+		let y = rng.uniform(-0.5..1.5);
 		let p = triangle.p + triangle.u * x + triangle.v * y;
 
 		// Aim at the point

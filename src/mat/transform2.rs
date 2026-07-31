@@ -745,16 +745,16 @@ fn test_inverse() {
 
 	for _ in 0..1000 {
 		let x = Vec2(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let y = Vec2(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let t = Vec2(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 
 		let mat = Transform2::compose(x, y, t);
@@ -762,8 +762,8 @@ fn test_inverse() {
 		let _identity = mat * inv;
 
 		let p = Vec2(
-			rng.range(-10.0..10.0),
-			rng.range(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
+			rng.uniform(-10.0..10.0),
 		);
 		let projected = mat * p;
 		let unprojected = inv * projected;
