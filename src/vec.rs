@@ -524,7 +524,7 @@ macro_rules! parse_vec_elems {
 	}};
 }
 
-/// Vector constructor.
+/// Vector constant.
 ///
 /// ```
 /// use cvmath::Vec2;
@@ -537,15 +537,18 @@ macro_rules! parse_vec_elems {
 /// ```
 #[macro_export]
 macro_rules! Vec2 {
-	($value:expr) => {
-		$crate::Vec2 { x: $value, y: $value }
-	};
+	($value:expr) => {const {
+		$crate::Vec2::dup($value)
+	}};
 	() => {
 		$crate::Vec2::ZERO
 	};
 }
 
-/// Vector constructor.
+/// Vector constant.
+///
+/// `hsl` and `hsla` take a hue in degrees and percentages for saturation and lightness.
+/// `rgba` and `hsla` multiply the RGB channels by the alpha value (0 to 1).
 ///
 /// ```
 /// use cvmath::Vec3;
@@ -560,30 +563,66 @@ macro_rules! Vec2 {
 /// let premult = cvmath::Vec3!(rgba(255, 0, 0, 0.5));
 /// assert_eq!(red, Vec3 { x: 255, y: 0, z: 0 });
 /// assert_eq!(premult, Vec3 { x: 128, y: 0, z: 0 });
+///
+/// assert_eq!(cvmath::Vec3!(hsl(210, 100%, 50%)), Vec3(0, 128, 255));
+/// assert_eq!(cvmath::Vec3!(hsla(210, 100%, 50%, 0.5)), Vec3(0, 64, 128));
 /// ```
 #[macro_export]
 macro_rules! Vec3 {
-	(rgb($r:literal, $g:literal, $b:literal)) => {const {
+	(rgb($r:expr, $g:expr, $b:expr)) => {const {
 		let (x, y, z): (u8, u8, u8) = ($r, $g, $b);
 		$crate::Vec3 { x, y, z }
 	}};
-	(rgba($r:literal, $g:literal, $b:literal, $a:literal)) => {const {
-		let (r, g, b): (u8, u8, u8) = ($r, $g, $b);
-		let a = f32::round(f32::clamp($a as f32, 0.0, 1.0) * 255.0) as u8;
+	(rgba($r:expr, $g:expr, $b:expr, $a:expr)) => {const {
+		let $crate::Vec4 { x: r, y: g, z: b, w: a } = $crate::Vec4!(rgba($r, $g, $b, $a));
 		let x = (r as u16 * a as u16 / 255) as u8;
 		let y = (g as u16 * a as u16 / 255) as u8;
 		let z = (b as u16 * a as u16 / 255) as u8;
 		$crate::Vec3 { x, y, z }
 	}};
-	($value:expr) => {
-		$crate::Vec3 { x: $value, y: $value, z: $value }
-	};
+	(hsl($h:expr, $s:literal %, $l:literal %)) => {const {
+		const fn channel(percent: f64) -> u8 {
+			(percent * 255.0 / 100.0 + 0.5) as u8
+		}
+		let h = ($h as f64) % 360.0;
+		let h = if h < 0.0 { h + 360.0 } else { h };
+		let s = f64::clamp($s as f64, 0.0, 100.0);
+		let l = f64::clamp($l as f64, 0.0, 100.0);
+
+		// In each 60-degree sector, one channel varies between the low and high levels.
+		let chroma = (100.0 - (2.0 * l - 100.0).abs()) * s / 100.0;
+		let low = l - chroma / 2.0;
+		let high = channel(low + chroma);
+		let mid = channel(low + chroma * (60.0 - (h % 120.0 - 60.0).abs()) / 60.0);
+		let low = channel(low);
+		match (h / 60.0) as u8 {
+			0 => $crate::Vec3(high, mid, low),
+			1 => $crate::Vec3(mid, high, low),
+			2 => $crate::Vec3(low, high, mid),
+			3 => $crate::Vec3(low, mid, high),
+			4 => $crate::Vec3(mid, low, high),
+			_ => $crate::Vec3(high, low, mid),
+		}
+	}};
+	(hsla($h:expr, $s:literal %, $l:literal %, $a:expr)) => {const {
+		let $crate::Vec4 { x: r, y: g, z: b, w: a } = $crate::Vec4!(hsla($h, $s%, $l%, $a));
+		let x = (r as u16 * a as u16 / 255) as u8;
+		let y = (g as u16 * a as u16 / 255) as u8;
+		let z = (b as u16 * a as u16 / 255) as u8;
+		$crate::Vec3 { x, y, z }
+	}};
+	($value:expr) => {const {
+		$crate::Vec3::dup($value)
+	}};
 	() => {
 		$crate::Vec3::ZERO
 	};
 }
 
-/// Vector constructor.
+/// Vector constant.
+///
+/// `hsl` and `hsla` take a hue in degrees and percentages for saturation and lightness.
+/// `rgba` and `hsla` store alpha (0 to 1) in `w` as a byte, leaving RGB unchanged.
 ///
 /// ```
 /// use cvmath::Vec4;
@@ -600,21 +639,34 @@ macro_rules! Vec3 {
 /// assert_eq!(red, Vec4 { x: 255, y: 0, z: 0, w: 255 });
 /// assert_eq!(semi, Vec4 { x: 255, y: 0, z: 0, w: 128 });
 /// assert_eq!(transparent, Vec4 { x: 255, y: 0, z: 0, w: 0 });
+///
+/// assert_eq!(cvmath::Vec4!(hsl(210, 100%, 50%)), Vec4(0, 128, 255, 255));
+/// assert_eq!(cvmath::Vec4!(hsla(210, 100%, 50%, 0.5)), Vec4(0, 128, 255, 128));
 /// ```
 #[macro_export]
 macro_rules! Vec4 {
-	(rgb($r:literal, $g:literal, $b:literal)) => {const {
-		let (x, y, z): (u8, u8, u8) = ($r, $g, $b);
-		$crate::Vec4 { x, y, z, w: 255 }
-	}};
-	(rgba($r:literal, $g:literal, $b:literal, $a:literal)) => {const {
-		let (x, y, z): (u8, u8, u8) = ($r, $g, $b);
-		let w = f32::round(f32::clamp($a as f32, 0.0, 1.0) * 255.0) as u8;
+	(rgb($r:expr, $g:expr, $b:expr)) => {
+		$crate::Vec4!(rgba($r, $g, $b, 1.0))
+	};
+	(rgba($r:expr, $g:expr, $b:expr, $a:expr)) => {const {
+		let $crate::Vec3 { x, y, z } = $crate::Vec3!(rgb($r, $g, $b));
+		let a = f32::clamp($a as f32, 0.0, 1.0) * 255.0;
+		// Round to the nearest byte in const contexts on Rust 1.85.
+		let w = (a as f64 + 0.5) as u8;
 		$crate::Vec4 { x, y, z, w }
 	}};
-	($value:expr) => {
-		$crate::Vec4 { x: $value, y: $value, z: $value, w: $value }
+	(hsl($h:expr, $s:literal %, $l:literal %)) => {
+		$crate::Vec4!(hsla($h, $s%, $l%, 1.0))
 	};
+	(hsla($h:expr, $s:literal %, $l:literal %, $a:expr)) => {const {
+		let $crate::Vec3 { x, y, z } = $crate::Vec3!(hsl($h, $s%, $l%));
+		let a = f32::clamp($a as f32, 0.0, 1.0) * 255.0;
+		let w = (a as f64 + 0.5) as u8;
+		$crate::Vec4 { x, y, z, w }
+	}};
+	($value:expr) => {const {
+		$crate::Vec4::dup($value)
+	}};
 	() => {
 		$crate::Vec4::ZERO
 	};
@@ -1981,6 +2033,30 @@ impl<E: Error + 'static> Error for ParseVecError<E> {
 			ParseVecError::ParseValue(inner) => Some(inner),
 		}
 	}
+}
+
+#[test]
+fn test_hsl_literals() {
+	assert_eq!(Vec3!(hsl(0, 100%, 50%)), Vec3(255, 0, 0));
+	assert_eq!(Vec3!(hsl(60, 100%, 50%)), Vec3(255, 255, 0));
+	assert_eq!(Vec3!(hsl(120, 100%, 50%)), Vec3(0, 255, 0));
+	assert_eq!(Vec3!(hsl(180, 100%, 50%)), Vec3(0, 255, 255));
+	assert_eq!(Vec3!(hsl(240, 100%, 50%)), Vec3(0, 0, 255));
+	assert_eq!(Vec3!(hsl(300, 100%, 50%)), Vec3(255, 0, 255));
+	assert_eq!(Vec3!(hsl(360, 100%, 50%)), Vec3(255, 0, 0));
+
+	assert_eq!(Vec3!(hsl(0, 0%, 50%)), Vec3::dup(128));
+	assert_eq!(Vec3!(hsl(30, 100%, 0%)), Vec3::dup(0));
+	assert_eq!(Vec3!(hsl(30, 100%, 100%)), Vec3::dup(255));
+	assert_eq!(Vec3!(hsl(-30, 50%, 75%)), Vec3(223, 159, 191));
+	assert_eq!(Vec3!(hsl(390, 125%, 50%)), Vec3(255, 128, 0));
+
+	const HUE: f32 = 210.0;
+	const COLOR: Vec4<u8> = Vec4!(hsla(HUE, 50.0%, 25.0%, 1.0 / 2.0));
+	assert_eq!(COLOR, Vec4!(rgba(32, 64, 96, 0.5)));
+	assert_eq!(Vec3!(hsla(210, 50%, 25%, 0.5)), Vec3!(rgba(32, 64, 96, 0.5)));
+	assert_eq!(Vec3!(hsla(120, 100%, 50%, 0)), Vec3::ZERO);
+	assert_eq!(Vec4!(hsla(120, 100%, 50%, 0)), Vec4(0, 255, 0, 0));
 }
 
 #[test]
