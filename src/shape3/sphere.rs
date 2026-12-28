@@ -109,17 +109,24 @@ impl<T: urandom::distr::SampleUniform> urandom::Distribution<Sphere<T>> for Sphe
 
 //----------------------------------------------------------------
 
+/// A zero-radius sphere contains its center but produces no ray hits.
 impl<T: Float> Trace3<T> for Sphere<T> {
+	/// Returns whether `pt` is inside the sphere or on its surface.
 	#[inline]
 	fn inside(&self, pt: Point3<T>) -> bool {
-		pt.distance_sqr(self.center) < self.radius * self.radius
+		pt.distance_sqr(self.center) <= self.radius * self.radius
 	}
 
 	fn trace(&self, ray: &Ray3<T>) -> Option<Hit3<T>> {
+		if self.radius == T::ZERO {
+			return None;
+		}
+
 		let oc = self.center - ray.origin;
 		let tc = oc.dot(ray.direction);
 
-		let d2 = oc.dot(oc) - tc * tc;
+		// Subtract before squaring to preserve small offsets at large distances.
+		let d2 = (oc - ray.direction * tc).len_sqr();
 		let r2 = self.radius * self.radius;
 		let t1c2 = r2 - d2;
 

@@ -108,21 +108,28 @@ impl<T: urandom::distr::SampleUniform> urandom::Distribution<Circle<T>> for Circ
 
 //----------------------------------------------------------------
 
+/// A zero-radius circle contains its center but produces no ray hits.
 impl<T: Float> Trace2<T> for Circle<T> {
+	/// Returns whether `pt` is inside the circle or on its circumference.
 	#[inline]
 	fn inside(&self, pt: Point2<T>) -> bool {
-		self.center.distance_sqr(pt) < self.radius * self.radius
+		self.center.distance_sqr(pt) <= self.radius * self.radius
 	}
 
 	fn trace(&self, ray: &Ray2<T>) -> Option<Hit2<T>> {
+		if self.radius == T::ZERO {
+			return None;
+		}
+
 		let oc = self.center - ray.origin;
 		let tc = oc.dot(ray.direction);
 
-		let d2 = oc.dot(oc) - tc * tc;
+		// Subtract before squaring to preserve small offsets at large distances.
+		let d2 = (oc - ray.direction * tc).len_sqr();
 		let r2 = self.radius * self.radius;
 		let t1c2 = r2 - d2;
 
-		if t1c2 < T::ZERO {
+		if !(t1c2 >= T::ZERO) {
 			return None;
 		}
 		let t1c = t1c2.sqrt();
