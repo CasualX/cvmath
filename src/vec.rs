@@ -849,11 +849,12 @@ macro_rules! vec {
 				<Self as AsRef<[T; $N]>>::as_ref(self)
 			}
 		}
-		impl<T> $vec<T> {
+		#[cfg(feature = "dataview")]
+		impl<T: dataview::Pod> $vec<T> {
 			#[inline]
 			#[must_use]
-			pub fn as_bytes(&self) -> &[u8] {
-				unsafe { slice::from_raw_parts(self as *const _ as *const u8, mem::size_of_val(self)) }
+			pub const fn as_bytes(&self) -> &[u8] {
+				dataview::bytes(self)
 			}
 		}
 

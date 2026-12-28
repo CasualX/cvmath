@@ -29,7 +29,7 @@ Most implementations are generic over scalar types (integers and floats) and flo
 #![debugger_visualizer(natvis_file = "natvis/Vec3.natvis")]
 #![debugger_visualizer(natvis_file = "natvis/Vec4.natvis")]
 
-use std::{fmt, mem, ops, slice};
+use std::{fmt, mem, ops};
 use std::error::Error;
 use std::str::FromStr;
 
