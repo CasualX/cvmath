@@ -1,6 +1,61 @@
 use super::*;
 
 #[test]
+fn test_outward_normal() {
+	let ground = Plane2::line(Point2(0.0, 3.0), Point2(1.0, 3.0));
+	let above = Point2(0.0, 4.0);
+	let below = Point2(0.0, 2.0);
+	assert_eq!(ground.normal, Vec2d::Y);
+	assert_eq!(ground.distance(above), 1.0);
+	assert_eq!(ground.distance(below), -1.0);
+	assert!(!ground.inside(above));
+	assert!(ground.inside(below));
+	assert!(ground.inside(Point2(0.0, 3.0)));
+	assert!((-ground).inside(above));
+	assert!(!(-ground).inside(below));
+
+	let entry = Ray2(above, -Vec2d::Y, Interval(0.0, 2.0)).trace(&ground).unwrap();
+	assert_eq!(entry.point, Point2(0.0, 3.0));
+	assert_eq!(entry.side, HitSide::Entry);
+	assert_eq!(entry.normal, ground.normal);
+
+	let exit = Ray2(below, Vec2d::Y, Interval(0.0, 2.0)).trace(&ground).unwrap();
+	assert_eq!(exit.point, entry.point);
+	assert_eq!(exit.side, HitSide::Exit);
+	assert_eq!(exit.normal, -ground.normal);
+}
+
+#[test]
+fn test_supporting_line() {
+	let segment = Line2(Point2(2.0, 3.0), Point2(5.0, 3.0));
+	let plane = segment.plane();
+	assert_eq!(plane, Plane2::point(Vec2::Y, segment.start));
+	assert_eq!(plane.distance(segment.start), 0.0);
+	assert_eq!(plane.distance(segment.end), 0.0);
+	assert_eq!(plane.y_intercept(), Some(3.0));
+	assert_eq!(plane.intersect(-plane), None);
+	let pt = Point2(8.0, 7.0);
+	assert_eq!(plane.project(pt), Point2(8.0, 3.0));
+	assert_eq!(segment.project(pt), segment.end);
+	assert_eq!(segment.distance(pt), 5.0);
+	assert_eq!(Line2(pt, pt).plane().intersect(plane), None);
+}
+
+#[test]
+fn test_intersect_line() {
+	let plane = Plane2::point(Vec2::X, Point2(2.0, 3.0));
+	let segment = |a, b| Line2(Point2(a, 0.0), Point2(b, 0.0));
+	assert_eq!(plane.intersect_line(segment(2.0, 4.0)), Some(0.0));
+	assert_eq!(plane.intersect_line(segment(0.0, 2.0)), Some(1.0));
+	assert_eq!(plane.intersect_line(segment(0.0, 1.0)), Some(2.0));
+	assert_eq!(plane.intersect_line(segment(1.0, 0.0)), Some(-1.0));
+	assert_eq!(plane.intersect_line(segment(2.0, 2.0)), None);
+	for x in [1.0, 2.0] {
+		assert_eq!(plane.intersect_line(Line2(Point2(x, 0.0), Point2(x, 1.0))), None);
+	}
+}
+
+#[test]
 fn test_y_intercept() {
 	// Plane: normal = (0, 1), distance = -3
 	// Equation: 0*x + 1*y - 3 = 0 => y = 3
@@ -121,7 +176,7 @@ fn test_trace_random_planes() {
 		// Random plane
 		let normal = deg(rng.uniform(0.0..360.0)).vec2();
 		let distance = rng.uniform(0.0..10.0);
-		let plane = Plane2 { normal, distance };
+		let plane = Plane2(normal, -distance);
 
 		// Trace away from the plane: start just outside the plane on the normal side
 		let origin = normal * (distance + rng.uniform(0.1..1.0));

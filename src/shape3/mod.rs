@@ -26,7 +26,8 @@ pub use self::shape::Shape3;
 
 #[doc(hidden)]
 pub use self::point::{Point3f, Point3d, Point3i};
-
+#[doc(hidden)]
+pub use self::line::{Line3f, Line3d, Line3i};
 #[doc(hidden)]
 pub use self::bounds::{Bounds3f, Bounds3d, Bounds3i};
 

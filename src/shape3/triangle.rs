@@ -93,9 +93,7 @@ impl<T: Float> Triangle3<T> {
 	/// Returns the plane defined by the triangle.
 	#[inline]
 	pub fn plane(&self) -> Plane3<T> {
-		let normal = self.normal();
-		let distance = -normal.dot(self.p);
-		Plane3 { normal, distance }
+		Plane3::point(self.normal(), self.p)
 	}
 
 	/// Returns the normal vector of the triangle.

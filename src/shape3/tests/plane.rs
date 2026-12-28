@@ -12,25 +12,55 @@ fn test_collinear_points() {
 }
 
 #[test]
-fn test_trace() {
-	let plane = Plane3(Vec3(0.0, 0.0, 1.0), 0.0);
-	let ray = Ray3 {
-		origin: Point3(0.0, 0.0, -5.0),
-		direction: Vec3(0.0, 0.0, 1.0),
-		distance: Interval(0.0, f64::INFINITY),
-	};
+fn test_outward_normal() {
+	let p = Point3(0.0, 0.0, 3.0);
+	let plane = Plane3::triangle(p, p + Vec3d::X, p + Vec3d::Y);
+	assert_eq!(plane, Plane3::point(Vec3d::Z, p));
+	assert_eq!(plane, Plane3(Vec3d::Z, -3.0));
+	assert_eq!(-plane, Plane3::triangle(p, p + Vec3d::Y, p + Vec3d::X));
+	assert_eq!(plane.distance(p + Vec3d::Z), 1.0);
+	assert_eq!(plane.distance(p - Vec3d::Z), -1.0);
+	assert!(!plane.inside(p + Vec3d::Z));
+	assert!(plane.inside(p));
+	assert!(plane.inside(p - Vec3d::Z));
+}
 
-	let inside = ray.inside(&plane);
-	assert_eq!(inside, false);
+#[test]
+fn test_axis_intercepts() {
+	let plane = Plane3(Vec3(2.0, -3.0, 4.0), -12.0);
+	assert_eq!(plane.x_intercept(), Some(6.0));
+	assert_eq!(plane.y_intercept(), Some(-4.0));
+	assert_eq!(plane.z_intercept(), Some(3.0));
 
-	let result = ray.trace(&plane);
-	assert!(result.is_some());
+	let ground = Plane3(Vec3::Y, -2.0);
+	assert_eq!(ground.x_intercept(), None);
+	assert_eq!(ground.y_intercept(), Some(2.0));
+	assert_eq!(ground.z_intercept(), None);
+
+	let through_origin = Plane3(Vec3::Z, 0.0);
+	assert_eq!(through_origin.x_intercept(), None);
+	assert_eq!(through_origin.y_intercept(), None);
+	assert_eq!(through_origin.z_intercept(), Some(0.0));
+}
+
+#[test]
+fn test_intersect_line() {
+	let plane = Plane3::point(Vec3::Z, Point3(0.0, 0.0, 2.0));
+	let segment = |a, b| Line3(Point3(0.0, 0.0, a), Point3(0.0, 0.0, b));
+	assert_eq!(plane.intersect_line(segment(2.0, 4.0)), Some(0.0));
+	assert_eq!(plane.intersect_line(segment(0.0, 2.0)), Some(1.0));
+	assert_eq!(plane.intersect_line(segment(0.0, 1.0)), Some(2.0));
+	assert_eq!(plane.intersect_line(segment(1.0, 0.0)), Some(-1.0));
+	assert_eq!(plane.intersect_line(segment(2.0, 2.0)), None);
+	for z in [1.0, 2.0] {
+		assert_eq!(plane.intersect_line(Line3(Point3(0.0, 0.0, z), Point3(1.0, 1.0, z))), None);
+	}
 }
 
 #[test]
 fn test_trace_both_sides() {
 	#[track_caller]
-	fn check(dir: f64, pt: f64, success: bool) {
+	fn check(dir: f64, pt: f64, side: Option<HitSide>) {
 		let plane = Plane3(Vec3::Z, 0.0);
 		let ray = Ray3 {
 			origin: Point3(0.0, 0.0, pt),
@@ -38,23 +68,21 @@ fn test_trace_both_sides() {
 			distance: Interval(0.0, f64::INFINITY),
 		};
 		let result = ray.trace(&plane);
-		if success {
-			assert!(result.is_some());
-			assert_eq!(result.unwrap().distance, pt.abs());
-			assert_eq!(result.unwrap().normal.abs(), plane.normal.abs());
-		}
-		else {
-			assert!(result.is_none());
+		assert_eq!(result.as_ref().map(|hit| hit.side), side);
+		if let Some(hit) = result {
+			assert_eq!(ray.inside(&plane), hit.side == HitSide::Exit);
+			assert_eq!(hit.distance, pt.abs());
+			assert_eq!(hit.normal, -ray.direction);
 		}
 	}
 
 	// Trace towards the plane from both sides.
-	check( 1.0, -2.0, true);
-	check(-1.0,  2.0, true);
+	check( 1.0, -2.0, Some(HitSide::Exit));
+	check(-1.0,  2.0, Some(HitSide::Entry));
 
 	// Trace away from the plane from both sides.
-	check( 1.0,  2.0, false);
-	check(-1.0, -2.0, false);
+	check( 1.0,  2.0, None);
+	check(-1.0, -2.0, None);
 }
 
 #[test]

@@ -1,6 +1,61 @@
 use super::*;
 
 #[test]
+fn test_intersection_beyond_endpoints() {
+	let line1 = Line2(Point2(0.0, 2.0), Point2(1.0, 2.0));
+	let line2 = Line2(Point2(3.0, 0.0), Point2(3.0, 1.0));
+	assert_eq!(line1.intersect(line2), None);
+	assert_eq!(line1.plane().intersect(line2.plane()), Some(Point2(3.0, 2.0)));
+	let longer = Line2(line1.start, Point2(4.0, 2.0));
+	assert_eq!(longer.intersect(line2), None);
+	assert_eq!(line2.intersect(longer), None);
+}
+
+#[test]
+fn test_closed_segment_intersections() {
+	#[track_caller]
+	fn check(a: Line2d, b: Line2d, expected: Option<Point2d>) {
+		for lhs in [a, Line2(a.end, a.start)] {
+			for rhs in [b, Line2(b.end, b.start)] {
+				assert_eq!(lhs.intersect(rhs), expected);
+				assert_eq!(rhs.intersect(lhs), expected);
+			}
+		}
+	}
+
+	let a = Point2(0.0, 4.0);
+	let b = Point2(2.0, 2.0);
+	let c = Point2(4.0, 0.0);
+	let d = Point2(6.0, -2.0);
+	let segment = Line2(a, c);
+	check(segment, Line2(Point2(0.0, 0.0), Point2(4.0, 4.0)), Some(b));
+	check(segment, Line2(b, Point2(2.0, 5.0)), Some(b));
+	check(segment, Line2(c, Point2(4.0, 4.0)), Some(c));
+
+	// Parallel segments never cross, even when they share an endpoint.
+	check(segment, Line2(c, d), None);
+	check(segment, Line2(b, d), None);
+	check(segment, Line2(b, c), None);
+	check(segment, segment, None);
+	check(Line2(a, b), Line2(c, d), None);
+
+	check(segment, Line2(b, b), None);
+	check(segment, Line2(a, a), None);
+	check(Line2(a, a), Line2(a, a), None);
+}
+
+#[test]
+fn test_intersect_translation() {
+	let a = Line2(Point2(0.0, 0.0), Point2(2.0, 2.0));
+	let b = Line2(Point2(0.0, 2.0), Point2(2.0, 0.0));
+	let offset = Vec2(-4.0, 7.0);
+	let moved_a = Line2(a.start + offset, a.end + offset);
+	let moved_b = Line2(b.start + offset, b.end + offset);
+	assert_eq!(moved_a.intersect(moved_b), Some(a.intersect(b).unwrap() + offset));
+	assert_eq!(a.intersect(moved_a), None);
+}
+
+#[test]
 fn test_trace_random_lines() {
 	let mut rng = urandom::new();
 

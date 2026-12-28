@@ -1,11 +1,13 @@
 // Generates the SVG for the documentation and serves as a simple example.
-// Running this example will modify the `src/vec.rs` file by adding SVG images to the doc comments.
+// Running this example updates the inline SVG images in the marked doc comments.
 
 #![allow(dead_code)]
 
 use cvmath::*;
 
-#[path = "../src/shape2/tests/svgwriter.rs"]
+mod line;
+
+#[path = "../../src/shape2/tests/svgwriter.rs"]
 mod writer;
 use writer::SvgWriter;
 
@@ -33,6 +35,7 @@ fn main() {
 	write_svg("src/vec.rs:X_INTERCEPT", &x_intercept());
 	write_svg("src/vec.rs:CROSS_3D", &cross_3d());
 	write_svg("src/vec.rs:SIGNED_ANGLE_3D", &signed_angle_3d());
+	line::generate();
 	write_svg("src/math/lerp.rs:SCALAR_LERP", &scalar_lerp());
 	write_svg("src/math/scalar.rs:SCALAR_STEP", &scalar_step());
 	write_svg("src/math/scalar.rs:SCALAR_SMOOTHSTEP", &scalar_smoothstep());

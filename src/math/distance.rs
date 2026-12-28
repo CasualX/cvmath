@@ -66,6 +66,6 @@ impl<T: Float> Distance<Point3<T>> for Plane3<T> {
 
 	#[inline]
 	fn distance(self, pt: Point3<T>) -> T {
-		Plane3::distance(&self, pt)
+		self.distance(pt)
 	}
 }

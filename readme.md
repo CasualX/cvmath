@@ -43,7 +43,7 @@ Shapes are available in 2D and 3D variants.
 
 - `Point2<T>`, `Point3<T>` — 2D and 3D points
 - `Bounds2<T>`, `Bounds3<T>` — Axis-aligned bounding boxes
-- `Plane2<T>`, `Plane3<T>` — Infinite planes
+- `Plane2<T>`, `Plane3<T>` — Half-spaces with outward normals. Signed distances are negative inside and positive outside. The boundary counts as inside.
 - `Circle<T>`, `Sphere<T>` — Defined by a center point and radius
 - `Capsule2<T>`, `Capsule3<T>` — Swept spheres/rounded line segments
 - `Line2<T>`, `Line3<T>` — Line segments defined by two points
