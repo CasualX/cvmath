@@ -456,13 +456,13 @@ impl<T: Scalar> Mat2<T> {
 	///
 	/// ```
 	/// let rotation = cvmath::Mat2::rotation(cvmath::deg(90.0));
-	/// let mat = rotation.around(cvmath::Vec2(2.0f64, 3.0));
-	/// let value = (mat * cvmath::Vec2(3.0, 3.0)).cast::<f32>();
-	/// let expected = cvmath::Vec2(2.0f32, 4.0);
+	/// let mat = rotation.around(cvmath::Point2(2.0f64, 3.0));
+	/// let value = (mat * cvmath::Point2(3.0, 3.0)).cast::<f32>();
+	/// let expected = cvmath::Point2(2.0f32, 4.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn around(self, origin: Vec2<T>) -> Transform2<T> where T: Float {
+	pub fn around(self, origin: Point2<T>) -> Transform2<T> where T: Float {
 		let to_origin = Transform2::translation(-origin);
 		let from_origin = Transform2::translation(origin);
 		from_origin * self * to_origin

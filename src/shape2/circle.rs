@@ -85,13 +85,13 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Circle<
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Circle<T>> for Circle<urandom::distr::Uniform<T>> where Point2<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Circle<T>, high: Circle<T>) -> Result<Self, urandom::distr::UniformError> {
-		let center = Vec2::try_new(low.center, high.center)?;
+		let center = Point2::try_new(low.center, high.center)?;
 		let radius = urandom::distr::Uniform::try_new(low.radius, high.radius)?;
 		Ok(Circle { center, radius })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Circle<T>, high: Circle<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let center = Vec2::try_new_inclusive(low.center, high.center)?;
+		let center = Point2::try_new_inclusive(low.center, high.center)?;
 		let radius = urandom::distr::Uniform::try_new_inclusive(low.radius, high.radius)?;
 		Ok(Circle { center, radius })
 	}

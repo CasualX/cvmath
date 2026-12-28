@@ -15,6 +15,9 @@ use super::*;
 /// Stored in row-major order (fields appear in reading order),
 /// but interpreted as column-major: each column is a transformed basis vector,
 /// and matrices are applied to column vectors via `mat * vec`.
+///
+/// Multiplication by a `Point2` includes translation. Since `Point2` aliases
+/// `Vec2`, use `transform.mat2() * direction` for displacement vectors.
 #[derive(Copy, Clone, Default, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[repr(C)]
@@ -74,9 +77,10 @@ impl<T: Float> Transform2<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform2::translation(cvmath::Vec2(5.0, 6.0));
-	/// let value = mat * cvmath::Vec2(1.0, 2.0);
-	/// let expected = cvmath::Vec2(6.0, 8.0);
+	/// let value = mat * cvmath::Point2(1.0, 2.0);
+	/// let expected = cvmath::Point2(6.0, 8.0);
 	/// assert_eq!(expected, value);
+	/// assert_eq!(mat.mat2() * cvmath::Vec2::X, cvmath::Vec2::X);
 	/// ```
 	#[inline]
 	pub fn translation(trans: Vec2<T>) -> Transform2<T> {
@@ -157,8 +161,8 @@ impl<T: Float> Transform2<T> {
 	/// ```
 	/// let plane = cvmath::Plane2(cvmath::Vec2::Y, 0.0);
 	/// let mat = cvmath::Transform2::projection(plane);
-	/// let value = mat * cvmath::Vec2(2.0, 3.0);
-	/// let expected = cvmath::Vec2(2.0, 0.0);
+	/// let value = mat * cvmath::Point2(2.0, 3.0);
+	/// let expected = cvmath::Point2(2.0, 0.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -187,8 +191,8 @@ impl<T: Float> Transform2<T> {
 	/// ```
 	/// let plane = cvmath::Plane2(cvmath::Vec2::Y, 0.0);
 	/// let mat = cvmath::Transform2::reflection(plane);
-	/// let value = mat * cvmath::Vec2(2.0, 3.0);
-	/// let expected = cvmath::Vec2(2.0, -3.0);
+	/// let value = mat * cvmath::Point2(2.0, 3.0);
+	/// let expected = cvmath::Point2(2.0, -3.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -248,8 +252,8 @@ impl<T: Float> Transform2<T> {
 	#[inline]
 	pub fn ortho(rect: Bounds2<T>) -> Transform2<T> {
 		let Bounds2 {
-			mins: Vec2 { x: left, y: top },
-			maxs: Vec2 { x: right, y: bottom },
+			mins: Point2 { x: left, y: top },
+			maxs: Point2 { x: right, y: bottom },
 		} = rect;
 
 		let inv_width = T::ONE / (right - left);
@@ -271,8 +275,8 @@ impl<T: Float> Transform2<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform2::screen(640.0, 480.0);
-	/// let value = mat * cvmath::Vec2(-1.0, -1.0);
-	/// let expected = cvmath::Vec2(0.0, 480.0);
+	/// let value = mat * cvmath::Point2(-1.0, -1.0);
+	/// let expected = cvmath::Point2(0.0, 480.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -492,7 +496,7 @@ impl<T: Scalar> Transform2<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform2(1.0, 2.0, 3.0, 4.0, 5.0, 6.0);
-	/// let point = cvmath::Vec2(7.0f64, 8.0);
+	/// let point = cvmath::Point2(7.0f64, 8.0);
 	/// let projected = mat * point;
 	/// let value = (mat.try_invert().unwrap() * projected).cast::<f32>();
 	/// let expected = point.cast::<f32>();
@@ -521,7 +525,7 @@ impl<T: Scalar> Transform2<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform2(1.0, 2.0, 3.0, 4.0, 5.0, 6.0);
-	/// let point = cvmath::Vec2(7.0f64, 8.0);
+	/// let point = cvmath::Point2(7.0f64, 8.0);
 	/// let projected = mat * point;
 	/// let value = (mat.inverse() * projected).cast::<f32>();
 	/// let expected = point.cast::<f32>();
@@ -538,7 +542,7 @@ impl<T: Scalar> Transform2<T> {
 	/// - _a_<sub>11</sub> **x** + _a_<sub>12</sub> **y** + _a_<sub>13</sub> = 0
 	/// - _a_<sub>21</sub> **x** + _a_<sub>22</sub> **y** + _a_<sub>23</sub> = 0
 	///
-	/// Equivalently, this finds the vector `v` such that `self * v == Vec2::ZERO`.
+	/// Equivalently, this finds the point `p` such that `self * p == Point2::ZERO`.
 	///
 	/// Returns `None` if the determinant is zero (no unique solution).
 	///
@@ -548,11 +552,12 @@ impl<T: Scalar> Transform2<T> {
 	/// 	1.0, -1.0, -1.0,
 	/// );
 	/// let value = mat.solve();
-	/// let expected = Some(cvmath::Vec2(3.0, 2.0));
+	/// assert_eq!(mat * value.unwrap(), cvmath::Point2::ZERO);
+	/// let expected = Some(cvmath::Point2(3.0, 2.0));
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn solve(self) -> Option<Vec2<T>> {
+	pub fn solve(self) -> Option<Point2<T>> {
 		let det = self.det();
 		if det == T::ZERO {
 			return None;
@@ -561,19 +566,19 @@ impl<T: Scalar> Transform2<T> {
 		let inv_det = T::ONE / det;
 		let x = (self.a12 * self.a23 - self.a13 * self.a22) * inv_det;
 		let y = (self.a13 * self.a21 - self.a11 * self.a23) * inv_det;
-		Some(Vec2 { x, y })
+		Some(Point2 { x, y })
 	}
 	/// Applies the transformation around a given origin.
 	///
 	/// ```
 	/// let rotation = cvmath::Transform2::rotation(cvmath::deg(90.0));
-	/// let mat = rotation.around(cvmath::Vec2(2.0f64, 3.0));
-	/// let value = (mat * cvmath::Vec2(3.0, 3.0)).cast::<f32>();
-	/// let expected = cvmath::Vec2(2.0f32, 4.0);
+	/// let mat = rotation.around(cvmath::Point2(2.0f64, 3.0));
+	/// let value = (mat * cvmath::Point2(3.0, 3.0)).cast::<f32>();
+	/// let expected = cvmath::Point2(2.0f32, 4.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn around(self, origin: Vec2<T>) -> Transform2<T> where T: Float {
+	pub fn around(self, origin: Point2<T>) -> Transform2<T> where T: Float {
 		let to_origin = Transform2::translation(-origin);
 		let from_origin = Transform2::translation(origin);
 		from_origin * self * to_origin
@@ -621,11 +626,11 @@ impl<T: Float> Transform2<T> {
 //----------------------------------------------------------------
 // Operators
 
-impl<T: Copy + ops::Add<Output = T> + ops::Mul<Output = T>> ops::Mul<Vec2<T>> for Transform2<T> {
-	type Output = Vec2<T>;
+impl<T: Copy + ops::Add<Output = T> + ops::Mul<Output = T>> ops::Mul<Point2<T>> for Transform2<T> {
+	type Output = Point2<T>;
 	#[inline]
-	fn mul(self, rhs: Vec2<T>) -> Vec2<T> {
-		Vec2 {
+	fn mul(self, rhs: Point2<T>) -> Point2<T> {
+		Point2 {
 			x: rhs.x * self.a11 + rhs.y * self.a12 + self.a13,
 			y: rhs.x * self.a21 + rhs.y * self.a22 + self.a23,
 		}
@@ -703,7 +708,7 @@ impl<T: Scalar> Lerp for Transform2<T> {
 }
 
 impl_mat_mul_scalar!(Transform2);
-impl_mat_mul_vec!(Transform2, Vec2);
+impl_mat_mul_vec!(Transform2, Point2);
 impl_mat_mul_vec!(Transform2, Vec3);
 impl_mat_mul_mat!(Transform2);
 
@@ -761,7 +766,7 @@ fn test_inverse() {
 		let inv = mat.inverse();
 		let _identity = mat * inv;
 
-		let p = Vec2(
+		let p = Point2(
 			rng.uniform(-10.0..10.0),
 			rng.uniform(-10.0..10.0),
 		);
@@ -776,10 +781,10 @@ fn test_inverse() {
 #[test]
 fn test_projection_reflection() {
 	let plane = Plane2(Vec2(0.0, 2.0), -4.0);
-	let value1 = Transform2::projection(plane) * Vec2(2.0, 7.0);
-	let value2 = Transform2::reflection(plane) * Vec2(2.0, 7.0);
-	assert_eq!(Vec2(2.0, 2.0), value1);
-	assert_eq!(Vec2(2.0, -3.0), value2);
+	let value1 = Transform2::projection(plane) * Point2(2.0, 7.0);
+	let value2 = Transform2::reflection(plane) * Point2(2.0, 7.0);
+	assert_eq!(Point2(2.0, 2.0), value1);
+	assert_eq!(Point2(2.0, -3.0), value2);
 
 	let zero = Plane2(Vec2d::ZERO, 4.0);
 	assert_eq!(Transform2::ZERO, Transform2::projection(zero));

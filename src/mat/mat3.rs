@@ -519,13 +519,13 @@ impl<T: Scalar> Mat3<T> {
 	///
 	/// ```
 	/// let rotation = cvmath::Mat3::rotation(cvmath::Vec3::Z, cvmath::deg(90.0));
-	/// let mat = rotation.around(cvmath::Vec3(2.0f64, 3.0, 4.0));
-	/// let value = (mat * cvmath::Vec3(3.0, 3.0, 4.0)).cast::<f32>();
-	/// let expected = cvmath::Vec3(2.0f32, 4.0, 4.0);
+	/// let mat = rotation.around(cvmath::Point3(2.0f64, 3.0, 4.0));
+	/// let value = (mat * cvmath::Point3(3.0, 3.0, 4.0)).cast::<f32>();
+	/// let expected = cvmath::Point3(2.0f32, 4.0, 4.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn around(self, origin: Vec3<T>) -> Transform3<T> where T: Float {
+	pub fn around(self, origin: Point3<T>) -> Transform3<T> where T: Float {
 		let to_origin = Transform3::translation(-origin);
 		let from_origin = Transform3::translation(origin);
 		from_origin * self * to_origin

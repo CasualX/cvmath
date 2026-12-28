@@ -42,8 +42,8 @@ pub struct ImageSettings {
 }
 
 pub struct CameraSettings {
-	pub origin: Vec3<f32>,
-	pub target: Vec3<f32>,
+	pub origin: Point3<f32>,
+	pub target: Point3<f32>,
 	pub ref_up: Vec3<f32>,
 	pub fov_y: Angle<f32>,
 	pub dof_enabled: bool,

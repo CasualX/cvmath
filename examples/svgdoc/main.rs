@@ -179,7 +179,7 @@ fn lerp() -> String {
 //----------------------------------------------------------------
 // Drawing for slerp and nlerp
 
-fn slerp_nlerp<F: Fn(Point2<f32>, Point2<f32>, f32) -> Point2<f32>>(f: F, name: &str) -> String {
+fn slerp_nlerp<F: Fn(Vec2<f32>, Vec2<f32>, f32) -> Vec2<f32>>(f: F, name: &str) -> String {
 	let v1 = Point2(100.0, 70.0);
 	let v2 = Point2(300.0, 70.0);
 
@@ -229,10 +229,10 @@ fn slerp_nlerp<F: Fn(Point2<f32>, Point2<f32>, f32) -> Point2<f32>>(f: F, name: 
 }
 
 fn slerp() -> String {
-	slerp_nlerp(Point2::slerp, "slerp")
+	slerp_nlerp(Vec2::slerp, "slerp")
 }
 fn nlerp() -> String {
-	slerp_nlerp(Point2::nlerp, "nlerp")
+	slerp_nlerp(Vec2::nlerp, "nlerp")
 }
 
 //----------------------------------------------------------------
@@ -356,7 +356,7 @@ fn reflect_2d() -> String {
 	let p = this.project(v);
 	let pv = p - this;
 	let result = p + pv;
-	let origin = Vec2::ZERO;
+	let origin = Point2::ZERO;
 
 	// Visualize data
 	let transform = Transform2::translation(Vec2(40.0f32, 120.0f32)) * Mat2::scaling(Vec2(25.0, -25.0));

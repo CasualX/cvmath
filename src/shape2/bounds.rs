@@ -79,10 +79,10 @@ impl<T> Bounds2<T> {
 	/// Creates a bounds at the given point with size.
 	///
 	/// ```
-	/// use cvmath::{Bounds2, Point2};
+	/// use cvmath::{Bounds2, Point2, Vec2};
 	///
 	/// let p = Point2(3, -4);
-	/// let size = Point2(1, 1);
+	/// let size = Vec2(1, 1);
 	/// let bounds = Bounds2::point(p, size);
 	/// assert_eq!(bounds.mins, p - size);
 	/// assert_eq!(bounds.maxs, p + size);
@@ -617,14 +617,14 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Bounds2
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Bounds2<T>> for Bounds2<urandom::distr::Uniform<T>> where Point2<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Bounds2<T>, high: Bounds2<T>) -> Result<Self, urandom::distr::UniformError> {
-		let mins = Vec2::try_new(low.mins, high.mins)?;
-		let maxs = Vec2::try_new(low.maxs, high.maxs)?;
+		let mins = Point2::try_new(low.mins, high.mins)?;
+		let maxs = Point2::try_new(low.maxs, high.maxs)?;
 		Ok(Bounds2 { mins, maxs })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Bounds2<T>, high: Bounds2<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let mins = Vec2::try_new_inclusive(low.mins, high.mins)?;
-		let maxs = Vec2::try_new_inclusive(low.maxs, high.maxs)?;
+		let mins = Point2::try_new_inclusive(low.mins, high.mins)?;
+		let maxs = Point2::try_new_inclusive(low.maxs, high.maxs)?;
 		Ok(Bounds2 { mins, maxs })
 	}
 }

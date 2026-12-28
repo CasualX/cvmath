@@ -176,14 +176,14 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Line2<T
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Line2<T>> for Line2<urandom::distr::Uniform<T>> where Point2<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Line2<T>, high: Line2<T>) -> Result<Self, urandom::distr::UniformError> {
-		let start = Vec2::try_new(low.start, high.start)?;
-		let end = Vec2::try_new(low.end, high.end)?;
+		let start = Point2::try_new(low.start, high.start)?;
+		let end = Point2::try_new(low.end, high.end)?;
 		Ok(Line2 { start, end })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Line2<T>, high: Line2<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let start = Vec2::try_new_inclusive(low.start, high.start)?;
-		let end = Vec2::try_new_inclusive(low.end, high.end)?;
+		let start = Point2::try_new_inclusive(low.start, high.start)?;
+		let end = Point2::try_new_inclusive(low.end, high.end)?;
 		Ok(Line2 { start, end })
 	}
 }

@@ -46,8 +46,8 @@ impl SvgWriter {
 			return self.circle(circle);
 		}
 
-		let Vec2 { x: start_x, y: start_y } = circle.center + start.vec2() * circle.radius;
-		let Vec2 { x: end_x, y: end_y } = circle.center + (start + sweep).vec2() * circle.radius;
+		let Point2 { x: start_x, y: start_y } = circle.center + start.vec2() * circle.radius;
+		let Point2 { x: end_x, y: end_y } = circle.center + (start + sweep).vec2() * circle.radius;
 
 		let radius = circle.radius;
 		let large_arc = if sweep.abs() > Angle::PI { 1 } else { 0 };

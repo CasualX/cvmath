@@ -8,13 +8,16 @@ use super::*;
 ///
 /// Each field _a_<sub>i</sub><sub>j</sub> represents the _i_-th row and _j_-th column of the matrix.
 ///
-/// The third row is implied to be `[0, 0, 0, 1]` and is omitted.
+/// The fourth row is implied to be `[0, 0, 0, 1]` and is omitted.
 ///
 /// Row-major storage with column-major semantics.
 ///
 /// Stored in row-major order (fields appear in reading order),
 /// but interpreted as column-major: each column is a transformed basis vector,
 /// and matrices are applied to column vectors via `mat * vec`.
+///
+/// Multiplication by a `Point3` includes translation. Since `Point3` aliases
+/// `Vec3`, use `transform.mat3() * direction` for displacement vectors.
 #[derive(Copy, Clone, Default, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[repr(C)]
@@ -80,9 +83,10 @@ impl<T: Float> Transform3<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform3::translation(cvmath::Vec3(5.0, 6.0, 7.0));
-	/// let value = mat * cvmath::Vec3(1.0, 2.0, 3.0);
-	/// let expected = cvmath::Vec3(6.0, 8.0, 10.0);
+	/// let value = mat * cvmath::Point3(1.0, 2.0, 3.0);
+	/// let expected = cvmath::Point3(6.0, 8.0, 10.0);
 	/// assert_eq!(expected, value);
+	/// assert_eq!(mat.mat3() * cvmath::Vec3::X, cvmath::Vec3::X);
 	/// ```
 	#[inline]
 	pub fn translation(trans: Vec3<T>) -> Transform3<T> {
@@ -140,8 +144,8 @@ impl<T: Float> Transform3<T> {
 	///
 	/// ```
 	/// let plane = cvmath::Plane3(cvmath::Vec3(0.0f64, 0.0, 2.0), -4.0);
-	/// let value = cvmath::Transform3::projection(plane) * cvmath::Vec3(2.0, 3.0, 7.0);
-	/// let expected = cvmath::Vec3(2.0, 3.0, 2.0);
+	/// let value = cvmath::Transform3::projection(plane) * cvmath::Point3(2.0, 3.0, 7.0);
+	/// let expected = cvmath::Point3(2.0, 3.0, 2.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -163,8 +167,8 @@ impl<T: Float> Transform3<T> {
 	///
 	/// ```
 	/// let plane = cvmath::Plane3(cvmath::Vec3(0.0f64, 0.0, 2.0), -4.0);
-	/// let value = cvmath::Transform3::reflection(plane) * cvmath::Vec3(2.0, 3.0, 7.0);
-	/// let expected = cvmath::Vec3(2.0, 3.0, -3.0);
+	/// let value = cvmath::Transform3::reflection(plane) * cvmath::Point3(2.0, 3.0, 7.0);
+	/// let expected = cvmath::Point3(2.0, 3.0, -3.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -185,13 +189,13 @@ impl<T: Float> Transform3<T> {
 	/// Look-at matrix.
 	///
 	/// ```
-	/// let mat = cvmath::Transform3::look_at(cvmath::Vec3(0.0, 0.0, 5.0), cvmath::Vec3(0.0, 0.0, 0.0), cvmath::Vec3::Y, cvmath::Hand::RH);
-	/// let value = mat * cvmath::Vec3(0.0, 0.0, 5.0);
-	/// let expected = cvmath::Vec3(0.0, 0.0, 0.0);
+	/// let mat = cvmath::Transform3::look_at(cvmath::Point3(0.0, 0.0, 5.0), cvmath::Point3(0.0, 0.0, 0.0), cvmath::Vec3::Y, cvmath::Hand::RH);
+	/// let value = mat * cvmath::Point3(0.0, 0.0, 5.0);
+	/// let expected = cvmath::Point3(0.0, 0.0, 0.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn look_at(position: Vec3<T>, target: Vec3<T>, ref_up: Vec3<T>, hand: Hand) -> Transform3<T> {
+	pub fn look_at(position: Point3<T>, target: Point3<T>, ref_up: Vec3<T>, hand: Hand) -> Transform3<T> {
 		let forward = match hand {
 			Hand::LH => target - position,
 			Hand::RH => position - target,
@@ -249,17 +253,17 @@ impl<T: Float> Transform3<T> {
 	/// The `clip` parameter controls the mapping of the Z range into clip space.
 	///
 	/// ```
-	/// let bounds = cvmath::Bounds3(cvmath::Vec3(-1.0, -1.0, 0.0), cvmath::Vec3(1.0, 1.0, 1.0));
+	/// let bounds = cvmath::Bounds3(cvmath::Point3(-1.0, -1.0, 0.0), cvmath::Point3(1.0, 1.0, 1.0));
 	/// let mat = cvmath::Transform3::ortho(bounds, (cvmath::Hand::LH, cvmath::Clip::ZO));
-	/// let value = mat * cvmath::Vec3(0.5, -0.5, 0.25);
-	/// let expected = cvmath::Vec3(0.5, -0.5, 0.25);
+	/// let value = mat * cvmath::Point3(0.5, -0.5, 0.25);
+	/// let expected = cvmath::Point3(0.5, -0.5, 0.25);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
 	pub fn ortho(bounds: Bounds3<T>, (hand, clip): (Hand, Clip)) -> Transform3<T> {
 		let Bounds3 {
-			mins: Vec3 { x: left, y: bottom, z: near },
-			maxs: Vec3 { x: right, y: top, z: far },
+			mins: Point3 { x: left, y: bottom, z: near },
+			maxs: Point3 { x: right, y: top, z: far },
 		} = bounds;
 
 		debug_assert!(near != far);
@@ -281,8 +285,8 @@ impl<T: Float> Transform3<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform3::screen(640.0, 480.0);
-	/// let value = mat * cvmath::Vec3(-1.0, -1.0, 0.0);
-	/// let expected = cvmath::Vec3(0.0, 480.0, 1.0);
+	/// let value = mat * cvmath::Point3(-1.0, -1.0, 0.0);
+	/// let expected = cvmath::Point3(0.0, 480.0, 1.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
@@ -301,15 +305,15 @@ impl<T: Float> Transform3<T> {
 	/// ```
 	/// let bounds = cvmath::Bounds2!(10.0, 20.0, 110.0, 220.0);
 	/// let mat = cvmath::Transform3::viewport(bounds);
-	/// let value = mat * cvmath::Vec3(-1.0, -1.0, 0.0);
-	/// let expected = cvmath::Vec3(10.0, 220.0, 1.0);
+	/// let value = mat * cvmath::Point3(-1.0, -1.0, 0.0);
+	/// let expected = cvmath::Point3(10.0, 220.0, 1.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
 	pub fn viewport(bounds: Bounds2<T>) -> Transform3<T> {
 		let Bounds2 {
-			mins: Vec2 { x: left, y: top },
-			maxs: Vec2 { x: right, y: bottom },
+			mins: Point2 { x: left, y: top },
+			maxs: Point2 { x: right, y: bottom },
 		} = bounds;
 
 		let half_width = (right - left) / T::TWO;
@@ -549,7 +553,7 @@ impl<T: Scalar> Transform3<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform3::translation(cvmath::Vec3(8.0, 10.0, 12.0)) * cvmath::Transform3::scaling(cvmath::Vec3(2.0, 4.0, 8.0));
-	/// let point = cvmath::Vec3(7.0f64, 8.0, 9.0);
+	/// let point = cvmath::Point3(7.0f64, 8.0, 9.0);
 	/// let projected = mat * point;
 	/// let value = (mat.try_invert().unwrap() * projected).cast::<f32>();
 	/// let expected = point.cast::<f32>();
@@ -590,7 +594,7 @@ impl<T: Scalar> Transform3<T> {
 	///
 	/// ```
 	/// let mat = cvmath::Transform3::translation(cvmath::Vec3(8.0, 10.0, 12.0)) * cvmath::Transform3::scaling(cvmath::Vec3(2.0, 4.0, 8.0));
-	/// let point = cvmath::Vec3(7.0f64, 8.0, 9.0);
+	/// let point = cvmath::Point3(7.0f64, 8.0, 9.0);
 	/// let projected = mat * point;
 	/// let value = (mat.inverse() * projected).cast::<f32>();
 	/// let expected = point.cast::<f32>();
@@ -608,7 +612,7 @@ impl<T: Scalar> Transform3<T> {
 	/// - _a_<sub>21</sub> **x** + _a_<sub>22</sub> **y** + _a_<sub>23</sub> **z** + _a_<sub>24</sub> = 0
 	/// - _a_<sub>31</sub> **x** + _a_<sub>32</sub> **y** + _a_<sub>33</sub> **z** + _a_<sub>34</sub> = 0
 	///
-	/// Equivalently, this finds the vector `v` such that `self * v == Vec3::ZERO`.
+	/// Equivalently, this finds the point `p` such that `self * p == Point3::ZERO`.
 	///
 	/// Returns `None` if the determinant is zero (no unique solution).
 	///
@@ -619,18 +623,19 @@ impl<T: Scalar> Transform3<T> {
 	/// 	1.0,  1.0, 1.0, -6.0,
 	/// );
 	/// let value = mat.solve();
-	/// let expected = Some(cvmath::Vec3(2.0, 3.0, 1.0));
+	/// assert_eq!(mat * value.unwrap(), cvmath::Point3::ZERO);
+	/// let expected = Some(cvmath::Point3(2.0, 3.0, 1.0));
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn solve(self) -> Option<Vec3<T>> {
+	pub fn solve(self) -> Option<Point3<T>> {
 		let det = self.det();
 		if det == T::ZERO {
 			return None;
 		}
 
 		let inv_det = T::ONE / det;
-		Some(Vec3 {
+		Some(Point3 {
 			x: (self.a12 * (self.a24 * self.a33 - self.a23 * self.a34) +
 				self.a13 * (self.a22 * self.a34 - self.a24 * self.a32) +
 				self.a14 * (self.a23 * self.a32 - self.a22 * self.a33)) * inv_det,
@@ -646,13 +651,13 @@ impl<T: Scalar> Transform3<T> {
 	///
 	/// ```
 	/// let rotation = cvmath::Transform3::rotation(cvmath::Vec3::Z, cvmath::deg(90.0));
-	/// let mat = rotation.around(cvmath::Vec3(2.0f64, 3.0, 4.0));
-	/// let value = (mat * cvmath::Vec3(3.0, 3.0, 4.0)).cast::<f32>();
-	/// let expected = cvmath::Vec3(2.0f32, 4.0, 4.0);
+	/// let mat = rotation.around(cvmath::Point3(2.0f64, 3.0, 4.0));
+	/// let value = (mat * cvmath::Point3(3.0, 3.0, 4.0)).cast::<f32>();
+	/// let expected = cvmath::Point3(2.0f32, 4.0, 4.0);
 	/// assert_eq!(expected, value);
 	/// ```
 	#[inline]
-	pub fn around(self, origin: Vec3<T>) -> Transform3<T> where T: Float {
+	pub fn around(self, origin: Point3<T>) -> Transform3<T> where T: Float {
 		let to_origin = Transform3::translation(-origin);
 		let from_origin = Transform3::translation(origin);
 		from_origin * self * to_origin
@@ -701,11 +706,11 @@ impl<T: Float> Transform3<T> {
 //----------------------------------------------------------------
 // Operators
 
-impl<T: Copy + ops::Add<Output = T> + ops::Mul<Output = T>> ops::Mul<Vec3<T>> for Transform3<T> {
-	type Output = Vec3<T>;
+impl<T: Copy + ops::Add<Output = T> + ops::Mul<Output = T>> ops::Mul<Point3<T>> for Transform3<T> {
+	type Output = Point3<T>;
 	#[inline]
-	fn mul(self, rhs: Vec3<T>) -> Vec3<T> {
-		Vec3 {
+	fn mul(self, rhs: Point3<T>) -> Point3<T> {
+		Point3 {
 			x: rhs.x * self.a11 + rhs.y * self.a12 + rhs.z * self.a13 + self.a14,
 			y: rhs.x * self.a21 + rhs.y * self.a22 + rhs.z * self.a23 + self.a24,
 			z: rhs.x * self.a31 + rhs.y * self.a32 + rhs.z * self.a33 + self.a34,
@@ -807,7 +812,7 @@ impl<T: Scalar> Lerp for Transform3<T> {
 }
 
 impl_mat_mul_scalar!(Transform3);
-impl_mat_mul_vec!(Transform3, Vec3);
+impl_mat_mul_vec!(Transform3, Point3);
 impl_mat_mul_vec!(Transform3, Vec4);
 impl_mat_mul_mat!(Transform3);
 
@@ -874,7 +879,7 @@ fn test_inverse() {
 		let inv = mat.inverse();
 		let _identity = mat * inv;
 
-		let p = Vec3(
+		let p = Point3(
 			rng.uniform(-10.0..10.0),
 			rng.uniform(-10.0..10.0),
 			rng.uniform(-1.0..1.0),
@@ -890,37 +895,37 @@ fn test_inverse() {
 fn test_ortho() {
 	// aspect ratio 2:1, z range -2..2
 	let bounds = Bounds3(
-		Vec3(-10.0, -5.0, -2.0),
-		Vec3(10.0, 5.0, 2.0),
+		Point3(-10.0, -5.0, -2.0),
+		Point3(10.0, 5.0, 2.0),
 	);
 
 	let ortho = Transform3::ortho(bounds, (Hand::LH, Clip::ZO));
 	dbg!(ortho);
 
-	let p1 = Vec3(-10.0, -5.0, -2.0);
-	let p2 = Vec3(10.0, 5.0, 2.0);
-	let c = Vec3(0.0, 0.0, 0.0);
+	let p1 = Point3(-10.0, -5.0, -2.0);
+	let p2 = Point3(10.0, 5.0, 2.0);
+	let c = Point3(0.0, 0.0, 0.0);
 
 	#[track_caller]
-	fn assert_approx_eq(point: Vec3f, transform: Transform3f, expected: Vec3f) {
+	fn assert_approx_eq(point: Point3f, transform: Transform3f, expected: Point3f) {
 		let value = transform * point;
 		assert!((value.x - expected.x).abs() < 1e-6, "X component differs: got {}, expected {}", value.x, expected.x);
 		assert!((value.y - expected.y).abs() < 1e-6, "Y component differs: got {}, expected {}", value.y, expected.y);
 		assert!((value.z - expected.z).abs() < 1e-6, "Z component differs: got {}, expected {}", value.z, expected.z);
 	}
 
-	assert_approx_eq(p1, ortho, Vec3f(-1.0, -1.0, 0.0));
-	assert_approx_eq(p2, ortho, Vec3f(1.0, 1.0, 1.0));
-	assert_approx_eq(c, ortho, Vec3f(0.0, 0.0, 0.5));
+	assert_approx_eq(p1, ortho, Point3f(-1.0, -1.0, 0.0));
+	assert_approx_eq(p2, ortho, Point3f(1.0, 1.0, 1.0));
+	assert_approx_eq(c, ortho, Point3f(0.0, 0.0, 0.5));
 }
 
 #[test]
 fn test_projection_reflection() {
 	let plane = Plane3(Vec3(0.0f64, 0.0, 2.0), -4.0);
-	let projected = Transform3::projection(plane) * Vec3(2.0, 3.0, 7.0);
-	let reflected = Transform3::reflection(plane) * Vec3(2.0, 3.0, 7.0);
-	assert_eq!(Vec3(2.0, 3.0, 2.0), projected);
-	assert_eq!(Vec3(2.0, 3.0, -3.0), reflected);
+	let projected = Transform3::projection(plane) * Point3(2.0, 3.0, 7.0);
+	let reflected = Transform3::reflection(plane) * Point3(2.0, 3.0, 7.0);
+	assert_eq!(Point3(2.0, 3.0, 2.0), projected);
+	assert_eq!(Point3(2.0, 3.0, -3.0), reflected);
 }
 
 #[test]

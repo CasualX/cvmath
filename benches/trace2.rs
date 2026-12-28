@@ -133,7 +133,7 @@ fn bench_trace2_random_planes(b: &mut Bencher) {
 
 #[bench]
 fn bench_trace2_random_triangles(b: &mut Bencher) {
-	let tri = Triangle2(Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0));
+	let tri = Triangle2(Point2(0.0, 0.0), Vec2::X, Vec2::Y);
 	let mut rng = urandom::new();
 
 	let data: Vec<_> = black_box((0..1000).filter_map(|_| {
@@ -193,7 +193,7 @@ impl CircleField {
 		let bvh = Bvh2::build(circles.iter().map(Circle::bounds).enumerate());
 		let rays = (0..config.ray_count)
 			.map(|_| {
-				let target = Point2(unit * 3.0, rng.uniform(-unit * 0.5..unit * 0.5));
+				let target = Vec2(unit * 3.0, rng.uniform(-unit * 0.5..unit * 0.5));
 				Ray2::new(Point2::ZERO, target, Interval(0.0, f32::INFINITY))
 			})
 			.collect();

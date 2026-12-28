@@ -114,7 +114,7 @@ impl<T: Float> Triangle3<T> {
 	///
 	/// The `z` component represents the signed distance from `q` to the triangle's plane.
 	#[inline]
-	pub fn decompose(&self, q: Vec3<T>) -> Vec3<T> {
+	pub fn decompose(&self, q: Point3<T>) -> Vec3<T> {
 		let d = q - self.p;
 		let n = self.u.cross(self.v).norm();
 		let a = Mat3::compose(self.u, self.v, n);
@@ -125,7 +125,7 @@ impl<T: Float> Triangle3<T> {
 	///
 	/// `α`, `β`, and `γ` are the weights for vertices `p1`, `p2`, and `p3`, respectively, such that `project(q) = α·p1 + β·p2 + γ·p3`.
 	#[inline]
-	pub fn barycentric(&self, q: Vec3<T>) -> Vec3<T> {
+	pub fn barycentric(&self, q: Point3<T>) -> Vec3<T> {
 		let d = q - self.p;
 		let n = self.u.cross(self.v);
 		let a = Mat3::compose(self.u, self.v, n);
@@ -183,14 +183,14 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Triangl
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Triangle3<T>> for Triangle3<urandom::distr::Uniform<T>> where Point3<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Triangle3<T>, high: Triangle3<T>) -> Result<Self, urandom::distr::UniformError> {
-		let p = Vec3::try_new(low.p, high.p)?;
+		let p = Point3::try_new(low.p, high.p)?;
 		let u = Vec3::try_new(low.u, high.u)?;
 		let v = Vec3::try_new(low.v, high.v)?;
 		Ok(Triangle3 { p, u, v })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Triangle3<T>, high: Triangle3<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let p = Vec3::try_new_inclusive(low.p, high.p)?;
+		let p = Point3::try_new_inclusive(low.p, high.p)?;
 		let u = Vec3::try_new_inclusive(low.u, high.u)?;
 		let v = Vec3::try_new_inclusive(low.v, high.v)?;
 		Ok(Triangle3 { p, u, v })

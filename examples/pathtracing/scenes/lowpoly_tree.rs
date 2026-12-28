@@ -149,8 +149,8 @@ pub fn scene() -> (&'static str, Scene) {
 		use_rayon: true,
 	};
 	let camera = CameraSettings {
-		origin: Vec3(5.0, 5.0, -5.0),
-		target: Vec3(5.0, 5.0, 5.0),
+		origin: Point3(5.0, 5.0, -5.0),
+		target: Point3(5.0, 5.0, 5.0),
 		ref_up: Vec3(0.0, 1.0, 0.0),
 		fov_y: deg(90.0),
 		dof_enabled: true,
@@ -171,17 +171,17 @@ pub fn scene() -> (&'static str, Scene) {
 	add_object(Shape3::Plane(Plane3( Vec3f::Y,  0.0)), MaterialIndex::Green);
 
 	add_object(
-		Shape3::Bounds(Bounds3::point(Vec3(5.0, 10.0, 5.0), Vec3(2.0, 0.1, 2.0))),
+		Shape3::Bounds(Bounds3::point(Point3(5.0, 10.0, 5.0), Vec3(2.0, 0.1, 2.0))),
 		MaterialIndex::Light,
 	);
 
 	// Two metallic spheres
 	add_object(
-		Shape3::Sphere(Sphere { center: Vec3(1.0, 1.0, 9.0), radius: 2.0 }),
+		Shape3::Sphere(Sphere { center: Point3(1.0, 1.0, 9.0), radius: 2.0 }),
 		MaterialIndex::Gold,
 	);
 	add_object(
-		Shape3::Sphere(Sphere { center: Vec3(9.0, 1.0, 9.0), radius: 4.0 }),
+		Shape3::Sphere(Sphere { center: Point3(9.0, 1.0, 9.0), radius: 4.0 }),
 		MaterialIndex::Mirror,
 	);
 

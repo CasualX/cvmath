@@ -137,8 +137,8 @@ fn random_shape(rand: &mut urandom::Random<impl urandom::Rng>) -> Shape2<f32> {
 			let vy = rand.uniform(-100.0..100.0);
 			Shape2::Triangle(Triangle2(
 				Point2(x, y),
-				Point2(ux, uy),
-				Point2(vx, vy),
+				Vec2(ux, uy),
+				Vec2(vx, vy),
 			).norm())
 		}
 		3 => {

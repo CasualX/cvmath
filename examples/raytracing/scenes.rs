@@ -62,7 +62,7 @@ pub fn raytracer() -> (&'static str, Scene) {
 	let ground_shape = Plane3(Vec3f::Y, 0.0);
 	let sphere1_shape = Sphere { center: Point3(-1.5, 1.0, -5.0), radius: 1.0 };
 	let sphere2_shape = Sphere { center: Point3(1.5, 2.0, -4.0), radius: 1.5 };
-	let bounds_shape = Bounds3::point(Point3(2.8, 1.0, -0.5), Point3::dup(1.0));
+	let bounds_shape = Bounds3::point(Point3(2.8, 1.0, -0.5), Vec3::dup(1.0));
 
 	let world = World {
 		ambient_light: 0.1,
@@ -180,44 +180,44 @@ pub fn raytracing() -> (&'static str, Scene) {
 			},
 
 			Object {
-				shape: Shape3::Sphere(Sphere(Vec3(-1.0, 2.0, 3.0), 0.5)),
+				shape: Shape3::Sphere(Sphere(Point3(-1.0, 2.0, 3.0), 0.5)),
 				material: sphere1_material,
 			},
 			Object {
-				shape: Shape3::Sphere(Sphere(Vec3(1.25, 0.8, 0.0), 0.25)),
+				shape: Shape3::Sphere(Sphere(Point3(1.25, 0.8, 0.0), 0.25)),
 				material: sphere2_material,
 			},
 
 			// Octahedron — Bottom half
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 0.0, 0.0),
-					Vec3(0.0, 1.0, 1.0),
-					Vec3(-1.0, 1.0, 0.0),
+					Point3(0.0, 0.0, 0.0),
+					Point3(0.0, 1.0, 1.0),
+					Point3(-1.0, 1.0, 0.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 0.0, 0.0),
-					Vec3(-1.0, 1.0, 0.0),
-					Vec3(0.0, 1.0, -1.0),
+					Point3(0.0, 0.0, 0.0),
+					Point3(-1.0, 1.0, 0.0),
+					Point3(0.0, 1.0, -1.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 0.0, 0.0),
-					Vec3(0.0, 1.0, -1.0),
-					Vec3(1.0, 1.0, 0.0),
+					Point3(0.0, 0.0, 0.0),
+					Point3(0.0, 1.0, -1.0),
+					Point3(1.0, 1.0, 0.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 0.0, 0.0),
-					Vec3(1.0, 1.0, 0.0),
-					Vec3(0.0, 1.0, 1.0),
+					Point3(0.0, 0.0, 0.0),
+					Point3(1.0, 1.0, 0.0),
+					Point3(0.0, 1.0, 1.0),
 				)),
 				material: octahedron_material,
 			},
@@ -225,33 +225,33 @@ pub fn raytracing() -> (&'static str, Scene) {
 			// Octahedron — Top half
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 2.0, 0.0),
-					Vec3(-1.0, 1.0, 0.0),
-					Vec3(0.0, 1.0, 1.0),
+					Point3(0.0, 2.0, 0.0),
+					Point3(-1.0, 1.0, 0.0),
+					Point3(0.0, 1.0, 1.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 2.0, 0.0),
-					Vec3(0.0, 1.0, 1.0),
-					Vec3(1.0, 1.0, 0.0),
+					Point3(0.0, 2.0, 0.0),
+					Point3(0.0, 1.0, 1.0),
+					Point3(1.0, 1.0, 0.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 2.0, 0.0),
-					Vec3(1.0, 1.0, 0.0),
-					Vec3(0.0, 1.0, -1.0),
+					Point3(0.0, 2.0, 0.0),
+					Point3(1.0, 1.0, 0.0),
+					Point3(0.0, 1.0, -1.0),
 				)),
 				material: octahedron_material,
 			},
 			Object {
 				shape: Shape3::Triangle(Triangle3::points(
-					Vec3(0.0, 2.0, 0.0),
-					Vec3(0.0, 1.0, -1.0),
-					Vec3(-1.0, 1.0, 0.0),
+					Point3(0.0, 2.0, 0.0),
+					Point3(0.0, 1.0, -1.0),
+					Point3(-1.0, 1.0, 0.0),
 				)),
 				material: octahedron_material,
 			},

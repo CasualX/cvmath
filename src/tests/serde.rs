@@ -152,13 +152,13 @@ fn main() {
 		),
 		triangle2: Triangle2(
 			Point2(rng.value(), rng.value()),
-			Point2(rng.value(), rng.value()),
-			Point2(rng.value(), rng.value()),
+			Vec2(rng.value(), rng.value()),
+			Vec2(rng.value(), rng.value()),
 		),
 		triangle3: Triangle3(
 			Point3(rng.value(), rng.value(), rng.value()),
-			Point3(rng.value(), rng.value(), rng.value()),
-			Point3(rng.value(), rng.value(), rng.value()),
+			Vec3(rng.value(), rng.value(), rng.value()),
+			Vec3(rng.value(), rng.value(), rng.value()),
 		),
 	};
 

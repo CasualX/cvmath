@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn test_trace_simple() {
-	let tri = Triangle2(Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0));
+	let tri = Triangle2(Point2(0.0, 0.0), Vec2::X, Vec2::Y);
 	let ray1 = Ray2 { origin: Point2(0.5, -1.0), direction: Vec2(0.0, 1.0), distance: Interval(0.0, 10.0) };
 	let hit1 = tri.trace(&ray1).expect("Ray should hit the triangle");
 	assert!(hit1.distance - 1.0 < 1e-6, "Intersection distance should be close to 1.0");
@@ -13,7 +13,7 @@ fn test_trace_simple() {
 
 #[test]
 fn test_trace_triangle_centroid() {
-	let tri = Triangle2(Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0));
+	let tri = Triangle2(Point2(0.0, 0.0), Vec2::X, Vec2::Y);
 	let origin = Point2(-1.0, -1.0);
 	let (direction, distance) = (tri.centroid() - origin).norm_len();
 	let ray = Ray2(origin, direction, Interval(0.0, distance));
@@ -24,7 +24,7 @@ fn test_trace_triangle_centroid() {
 
 #[test]
 fn test_trace_triangle_vertices() {
-	let tri = Triangle2(Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0));
+	let tri = Triangle2(Point2(0.0, 0.0), Vec2::X, Vec2::Y);
 	let vertices = [Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0)];
 	let targets = [Point2(0.5, 0.5), Point2(0.0, 0.5), Point2(0.5, 0.0)];
 
@@ -37,7 +37,7 @@ fn test_trace_triangle_vertices() {
 
 #[test]
 fn test_trace_random_triangles() {
-	let tri = Triangle2(Point2(0.0, 0.0), Point2(1.0, 0.0), Point2(0.0, 1.0));
+	let tri = Triangle2(Point2(0.0, 0.0), Vec2::X, Vec2::Y);
 	let mut rng = urandom::new();
 
 	for _ in 0..1000 {

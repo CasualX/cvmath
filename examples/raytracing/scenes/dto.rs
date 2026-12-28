@@ -35,8 +35,8 @@ pub struct ImageSettings {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct CameraSettings {
-	pub origin: Vec3f,
-	pub target: Vec3f,
+	pub origin: Point3f,
+	pub target: Point3f,
 	pub ref_up: Vec3f,
 	pub fov_y: Angle<f32>,
 	pub dof_enabled: bool,

@@ -7,14 +7,14 @@ use super::*;
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[repr(C)]
 pub struct Bounds3<T> {
-	pub mins: Vec3<T>,
-	pub maxs: Vec3<T>,
+	pub mins: Point3<T>,
+	pub maxs: Point3<T>,
 }
 
 /// Bounds3 constructor.
 #[allow(non_snake_case)]
 #[inline]
-pub const fn Bounds3<T>(mins: Vec3<T>, maxs: Vec3<T>) -> Bounds3<T> {
+pub const fn Bounds3<T>(mins: Point3<T>, maxs: Point3<T>) -> Bounds3<T> {
 	Bounds3 { mins, maxs }
 }
 
@@ -35,14 +35,14 @@ pub const fn Bounds3<T>(mins: Vec3<T>, maxs: Vec3<T>) -> Bounds3<T> {
 macro_rules! Bounds3 {
 	($x_min:expr, $y_min:expr, $z_min:expr, $x_max:expr, $y_max:expr, $z_max:expr $(,)?) => {
 		$crate::Bounds3 {
-			mins: $crate::Vec3 { x: $x_min, y: $y_min, z: $z_min },
-			maxs: $crate::Vec3 { x: $x_max, y: $y_max, z: $z_max },
+			mins: $crate::Point3 { x: $x_min, y: $y_min, z: $z_min },
+			maxs: $crate::Point3 { x: $x_max, y: $y_max, z: $z_max },
 		}
 	};
 	($mins:expr, $maxs:expr $(,)?) => {
 		$crate::Bounds3 {
-			mins: $crate::Vec3 { x: $mins, y: $mins, z: $mins },
-			maxs: $crate::Vec3 { x: $maxs, y: $maxs, z: $maxs },
+			mins: $crate::Point3 { x: $mins, y: $mins, z: $mins },
+			maxs: $crate::Point3 { x: $maxs, y: $maxs, z: $maxs },
 		}
 	};
 	() => {
@@ -81,10 +81,10 @@ impl<T> Bounds3<T> {
 	/// Creates a bounds at the given point with size.
 	///
 	/// ```
-	/// use cvmath::{Bounds3, Point3};
+	/// use cvmath::{Bounds3, Point3, Vec3};
 	///
 	/// let p = Point3(3, -4, 5);
-	/// let size = Point3(1, 2, 3);
+	/// let size = Vec3(1, 2, 3);
 	/// let bounds = Bounds3::point(p, size);
 	/// assert_eq!(bounds.mins, p - size);
 	/// assert_eq!(bounds.maxs, p + size);
@@ -417,14 +417,14 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Bounds3
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Bounds3<T>> for Bounds3<urandom::distr::Uniform<T>> where Point3<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Bounds3<T>, high: Bounds3<T>) -> Result<Self, urandom::distr::UniformError> {
-		let mins = Vec3::try_new(low.mins, high.mins)?;
-		let maxs = Vec3::try_new(low.maxs, high.maxs)?;
+		let mins = Point3::try_new(low.mins, high.mins)?;
+		let maxs = Point3::try_new(low.maxs, high.maxs)?;
 		Ok(Bounds3 { mins, maxs })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Bounds3<T>, high: Bounds3<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let mins = Vec3::try_new_inclusive(low.mins, high.mins)?;
-		let maxs = Vec3::try_new_inclusive(low.maxs, high.maxs)?;
+		let mins = Point3::try_new_inclusive(low.mins, high.mins)?;
+		let maxs = Point3::try_new_inclusive(low.maxs, high.maxs)?;
 		Ok(Bounds3 { mins, maxs })
 	}
 }

@@ -206,7 +206,7 @@ impl<T: Scalar> Rect<T> {
 		Transform2::compose(
 			Vec2(self.width, T::ZERO),
 			Vec2(T::ZERO, self.height),
-			Point2(self.x, self.y),
+			Vec2(self.x, self.y),
 		)
 	}
 }

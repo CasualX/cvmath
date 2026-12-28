@@ -23,8 +23,8 @@ pub fn pathtracing() -> (&'static str, Scene) {
 			use_rayon: true,
 		},
 		camera: CameraSettings {
-			origin: Vec3(0.0, 0.0, 4.0),
-			target: Vec3(0.0, -1.0, 0.0),
+			origin: Point3(0.0, 0.0, 4.0),
+			target: Point3(0.0, -1.0, 0.0),
 			ref_up: Vec3(0.0, 1.0, 0.0),
 			fov_y: deg(90.0),
 			dof_enabled: true,
@@ -75,35 +75,35 @@ pub fn pathtracing() -> (&'static str, Scene) {
 			objects: vec![
 				Object {
 					shape: Shape3::Sphere(Sphere {
-						center: Vec3::ZERO,
+						center: Point3::ZERO,
 						radius: 2.0,
 					}),
 					material: 0,
 				},
 				Object {
 					shape: Shape3::Sphere(Sphere {
-						center: Vec3(-1.0, -1.0, 2.0),
+						center: Point3(-1.0, -1.0, 2.0),
 						radius: 0.5,
 					}),
 					material: 1,
 				},
 				Object {
 					shape: Shape3::Sphere(Sphere {
-						center: Vec3(1.0, 0.0, 2.0),
+						center: Point3(1.0, 0.0, 2.0),
 						radius: 0.5,
 					}),
 					material: 2,
 				},
 				Object {
 					shape: Shape3::Sphere(Sphere {
-						center: Vec3(0.0, -52.0, 0.0),
+						center: Point3(0.0, -52.0, 0.0),
 						radius: 50.0,
 					}),
 					material: 3,
 				},
 				Object {
 					shape: Shape3::Sphere(Sphere {
-						center: Vec3(400.0, 100.0, 0.0),
+						center: Point3(400.0, 100.0, 0.0),
 						radius: 200.0,
 					}),
 					material: 4,
@@ -123,8 +123,8 @@ pub fn random_spheres() -> (&'static str, Scene) {
 		use_rayon: true,
 	};
 	let camera = CameraSettings {
-		origin: Vec3(0.0, 5.0, 5.0),
-		target: Vec3(0.0, 0.0, 0.0),
+		origin: Point3(0.0, 5.0, 5.0),
+		target: Point3(0.0, 0.0, 0.0),
 		ref_up: Vec3(0.0, 1.0, 0.0),
 		fov_y: deg(90.0),
 		dof_enabled: true,
@@ -155,7 +155,7 @@ pub fn random_spheres() -> (&'static str, Scene) {
 		let radius = rng.uniform(0.1..1.0);
 		let z = rng.uniform(-5.0..5.0);
 		let x = rng.uniform(-4.0-(5.0-z)..4.0+(5.0-z));
-		let position = Vec3(x, radius, z);
+		let position = Point3(x, radius, z);
 		let object = Object {
 			shape: Shape3::Sphere(Sphere { center: position, radius }),
 			material: i,
@@ -175,8 +175,8 @@ pub fn cornell_box() -> (&'static str, Scene) {
 		use_rayon: true,
 	};
 	let camera = CameraSettings {
-		origin: Vec3(5.0, 5.0, -5.0),
-		target: Vec3(5.0, 5.0, 5.0),
+		origin: Point3(5.0, 5.0, -5.0),
+		target: Point3(5.0, 5.0, 5.0),
 		ref_up: Vec3(0.0, 1.0, 0.0),
 		fov_y: deg(90.0),
 		dof_enabled: true,
@@ -207,17 +207,17 @@ pub fn cornell_box() -> (&'static str, Scene) {
 
 	// Light source
 	add_object(
-		Shape3::Bounds(Bounds3::point(Vec3(5.0, 10.0, 5.0), Vec3(2.0, 0.1, 2.0))),
+		Shape3::Bounds(Bounds3::point(Point3(5.0, 10.0, 5.0), Vec3(2.0, 0.1, 2.0))),
 		Material { color: Vec3f::ONE, emissive: Vec3f(10.0, 10.0, 10.0), roughness: 0.0, metallic: 0.0 },
 	);
 
 	// Two metallic spheres
 	add_object(
-		Shape3::Sphere(Sphere { center: Vec3(3.0, 3.0, 3.0), radius: 2.0 }),
+		Shape3::Sphere(Sphere { center: Point3(3.0, 3.0, 3.0), radius: 2.0 }),
 		Material { color: Vec3(0.8, 0.6, 0.2), emissive: Vec3::ZERO, roughness: 0.1, metallic: 0.5 },
 	);
 	add_object(
-		Shape3::Sphere(Sphere { center: Vec3(7.0, 3.0, 7.0), radius: 3.0 }),
+		Shape3::Sphere(Sphere { center: Point3(7.0, 3.0, 7.0), radius: 3.0 }),
 		Material { color: Vec3f::ONE, emissive: Vec3f::ZERO, roughness: 0.0, metallic: 1.0 },
 	);
 

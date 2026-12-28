@@ -164,14 +164,14 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Triangl
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Triangle2<T>> for Triangle2<urandom::distr::Uniform<T>> where Point2<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Triangle2<T>, high: Triangle2<T>) -> Result<Self, urandom::distr::UniformError> {
-		let p = Vec2::try_new(low.p, high.p)?;
+		let p = Point2::try_new(low.p, high.p)?;
 		let u = Vec2::try_new(low.u, high.u)?;
 		let v = Vec2::try_new(low.v, high.v)?;
 		Ok(Triangle2 { p, u, v })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Triangle2<T>, high: Triangle2<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let p = Vec2::try_new_inclusive(low.p, high.p)?;
+		let p = Point2::try_new_inclusive(low.p, high.p)?;
 		let u = Vec2::try_new_inclusive(low.u, high.u)?;
 		let v = Vec2::try_new_inclusive(low.v, high.v)?;
 		Ok(Triangle2 { p, u, v })

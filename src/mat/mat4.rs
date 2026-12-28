@@ -108,7 +108,7 @@ impl<T: Zero + One> From<Transform3<T>> for Mat4<T> {
 impl<T: Float> Mat4<T> {
 	/// Look-at matrix.
 	#[inline]
-	pub fn look_at(position: Vec3<T>, target: Vec3<T>, ref_up: Vec3<T>, hand: Hand) -> Mat4<T> {
+	pub fn look_at(position: Point3<T>, target: Point3<T>, ref_up: Vec3<T>, hand: Hand) -> Mat4<T> {
 		Transform3::look_at(position, target, ref_up, hand).into()
 	}
 
@@ -117,8 +117,8 @@ impl<T: Float> Mat4<T> {
 	/// Clip and hand parameters only affect the Z coordinate.
 	#[inline]
 	pub fn ortho(left: T, right: T, bottom: T, top: T, near: T, far: T, (hand, clip): (Hand, Clip)) -> Mat4<T> {
-		let mins = Vec3(left, bottom, near);
-		let maxs = Vec3(right, top, far);
+		let mins = Point3(left, bottom, near);
+		let maxs = Point3(right, top, far);
 		Transform3::ortho(Bounds3 { mins, maxs }, (hand, clip)).into()
 	}
 

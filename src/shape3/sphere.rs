@@ -86,13 +86,13 @@ impl<T: urandom::distr::SampleUniform> urandom::distr::SampleUniform for Sphere<
 impl<T: urandom::distr::SampleUniform> urandom::distr::UniformSampler<Sphere<T>> for Sphere<urandom::distr::Uniform<T>> where Point3<T>: urandom::distr::SampleUniform {
 	#[inline]
 	fn try_new(low: Sphere<T>, high: Sphere<T>) -> Result<Self, urandom::distr::UniformError> {
-		let center = Vec3::try_new(low.center, high.center)?;
+		let center = Point3::try_new(low.center, high.center)?;
 		let radius = urandom::distr::Uniform::try_new(low.radius, high.radius)?;
 		Ok(Sphere { center, radius })
 	}
 	#[inline]
 	fn try_new_inclusive(low: Sphere<T>, high: Sphere<T>) -> Result<Self, urandom::distr::UniformError> where Self: Sized {
-		let center = Vec3::try_new_inclusive(low.center, high.center)?;
+		let center = Point3::try_new_inclusive(low.center, high.center)?;
 		let radius = urandom::distr::Uniform::try_new_inclusive(low.radius, high.radius)?;
 		Ok(Sphere { center, radius })
 	}
