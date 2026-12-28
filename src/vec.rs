@@ -153,6 +153,8 @@ assert_eq!(Vec2::<i32>::from((2, 3)), Vec2::from([2, 3]));
 
 `reject(self, axis)` where T: `Float`: Rejection of `self` from `axis`.
 
+`any_perp(self)` where T: `Float`: Returns a unit vector perpendicular to `self`.
+
 `project_sat(self, v)` where T: `Float`: Saturated projection of `self` onto `v`.
 
 `dot(self, rhs)`: Calculates the inner product.
@@ -194,8 +196,6 @@ Exclusive to `Vec3`:
 `cross(self, rhs)`: Calculates the 3D cross product.
 
 `signed_angle(self, rhs)`: Calculates the signed angle between two vectors in 3D space.
-
-`any_perp(self)`: Returns a normalized vector perpendicular to the vector.
 
 ### Examples
 
@@ -1131,6 +1131,30 @@ macro_rules! vec {
 			pub fn reject(self, axis: Self) -> Self where T: Float {
 				self - self.project(axis)
 			}
+			/// Returns a unit vector perpendicular to `self`.
+			///
+			/// Opposite vectors yield the same perpendicular.
+			/// The zero vector returns zero.
+			///
+			/// ```
+			/// use cvmath::Vec3;
+			///
+			/// let v = Vec3(0.0, 0.0, 1.0);
+			/// let perp = v.any_perp();
+			/// assert_eq!(v.dot(perp), 0.0);
+			/// assert_eq!(perp.len(), 1.0);
+			/// assert_eq!(perp, (-v).any_perp());
+			/// ```
+			#[inline]
+			#[must_use]
+			pub fn any_perp(self) -> Self where T: Float {
+				if self == Self::ZERO {
+					return self;
+				}
+				// Pick the less aligned axis so the rejection stays well away from zero.
+				let axis = if self.x.abs() < self.y.abs() { Self::X } else { Self::Y };
+				axis.reject(self).norm()
+			}
 			/// Projection of `self` onto `v` clamped to `v`.
 			///
 			/// <!--PROJECT_SAT--><svg width="400" height="200" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="160" x2="344.91574" y2="89.634834" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><path fill="none" d="M40 160 L330 25 M324.43546 32.002563 L330 25 L321.05923 24.749908" stroke="white" /><line x1="344.91574" y1="89.634834" x2="330" y2="25" stroke="white" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><circle cx="344.91574" cy="89.634834" r="2" fill="grey" /><path fill="none" d="M40 160 L235 115 M228.10431 120.69644 L235 115 L226.30542 112.901306" stroke="red" stroke-width="1.5" /><circle cx="40" cy="160" r="2" fill="white" /><text x="335" y="30" fill="white">self</text><text x="220" y="137" fill="red">v = result</text><text x="269.91574" y="109.634834" fill="grey">unclamped</text></svg>
@@ -1185,6 +1209,8 @@ macro_rules! vec {
 			}
 			/// Calculates the cosine of the angle between two vectors.
 			///
+			/// The result is clamped to `[-1, 1]` to account for rounding.
+			///
 			/// <!--COS_ANGLE--><svg width="400" height="205" viewBox="0 0 400 205" preserveAspectRatio="xMidYMid meet" font-family="monospace" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M170 165 L310 165 M302 169 L310 165 L302 161" stroke="grey" /><path fill="none" d="M170 165 L259.99026 57.753777 M257.91214 66.453285 L259.99026 57.753777 L251.78378 61.31098" stroke="white" /><line x1="259.99026" y1="57.753777" x2="259.99026" y2="165" stroke="grey" stroke-dasharray="5.0, 5.0" stroke-width="0.5" /><line x1="170" y1="165" x2="259.99026" y2="165" stroke="red" stroke-width="1.5" /><path fill="none" d="M218 165 A48 48 0 0 0 200.8538 128.22986" stroke="red" stroke-width="1.5" /><path d="M200.8538 128.22986 L208.14447 130.43124 L204.28775 135.0275 Z" fill="red" /><circle cx="170" cy="165" r="2" fill="white" /><text x="249.99026" y="49.753777" fill="white">self</text><text x="315" y="170" fill="grey">rhs</text><text x="20" y="25" fill="grey" font-size="11">|self| = |rhs| = 1</text><text x="205" y="185" fill="red">cos θ</text><text x="233.44154" y="135.41672" fill="red">θ</text></svg>
 			///
 			/// ```
@@ -1200,7 +1226,7 @@ macro_rules! vec {
 			pub fn cos_angle(self, rhs: $vec<T>) -> T where T: Float {
 				// |self| * |rhs| <=> √(self ∙ self * rhs ∙ rhs)
 				let d = (self.dot(self) * rhs.dot(rhs)).sqrt();
-				self.dot(rhs) / d
+				(self.dot(rhs) / d).clamp(-T::ONE, T::ONE)
 			}
 			/// Calculates the angle between two vectors.
 			///
@@ -1324,6 +1350,9 @@ macro_rules! vec {
 			///
 			/// The result is linear interpolation of the angles between the vectors and their lengths.
 			///
+			/// For opposite directions, the midpoint points along [`Self::any_perp`].
+			/// If either vector is zero, this uses linear interpolation.
+			///
 			/// This is fairly expensive to calculate requiring trigonometric functions.
 			/// If constant velocity isn't required, see the less expensive [nlerp](#method.nlerp).
 			///
@@ -1333,13 +1362,29 @@ macro_rules! vec {
 			pub fn slerp(self, rhs: $vec<T>, t: T) -> $vec<T> where T: Float {
 				let (v0, len0) = self.norm_len();
 				let (v1, len1) = rhs.norm_len();
-				let len = len0 + (len1 - len0) * t;
+
+				// Handle zero inputs with lerp
+				if len0 == T::ZERO || len1 == T::ZERO {
+					return self.lerp(rhs, t);
+				}
+
+				// Use a weighted sum to avoid cancellation when len0 is much larger than len1.
+				let len = (T::ONE - t) * len0 + t * len1;
 
 				let dot = v0.dot(v1);
-				let theta = Angle::acos(dot) * t;
-				let (sin, cos) = theta.sin_cos();
 
-				let v2 = (v1 - v0 * dot).norm();
+				// Interpolate nearly equal directions linearly and restore the length.
+				if dot >= T::ONE - T::EPSILON {
+					return v0.lerp(v1, t).resize(len);
+				}
+
+				// Reject the shorter offset to preserve small differences near 0 and 180 degrees.
+				let offset = v1 - v0 * dot.signum();
+				let (v2, sin_theta) = offset.reject(v0).norm_len();
+				let v2 = if sin_theta <= T::EPSILON { v0.any_perp() } else { v2 };
+
+				let theta = Angle::atan2(sin_theta, dot) * t;
+				let (sin, cos) = theta.sin_cos();
 				(v0 * cos + v2 * sin) * len
 			}
 			/// Cheap spherical interpolation between the vectors without constant velocity.
@@ -1844,25 +1889,6 @@ vec!(Vec3 3 { x 0 T U X, y 1 T U Y, z 2 T U Z } {
 	pub fn signed_angle(self, rhs: Vec3<T>, axis: Vec3<T>) -> Angle<T> where T: Float {
 		Angle::atan2(axis.dot(self.cross(rhs)), self.dot(rhs))
 	}
-	/// Returns a normalized vector perpendicular to `self`.
-	///
-	/// ```
-	/// use cvmath::Vec3;
-	///
-	/// let v: Vec3<f64> = Vec3(0.0, 0.0, 1.0);
-	/// let perp = v.any_perp();
-	///
-	/// // Dot product is (close to) zero, meaning perpendicular:
-	/// assert_eq!(v.dot(perp).abs(), 0.0);
-	/// assert_eq!(perp.len(), 1.0);
-	/// ```
-	#[inline]
-	#[must_use]
-	pub fn any_perp(self) -> Vec3<T> where T: Float {
-		let v = if self.x != T::ZERO || self.y != T::ZERO { Vec3(-self.y, self.x, T::ZERO) }
-		else { Vec3(T::ZERO, -self.z, self.y) };
-		v.norm()
-	}
 	/// Homogeneous divide.
 	#[inline]
 	pub fn hdiv(self) -> Vec2<T> {
@@ -2036,47 +2062,5 @@ impl<E: Error + 'static> Error for ParseVecError<E> {
 	}
 }
 
-#[test]
-fn test_hsl_literals() {
-	assert_eq!(Vec3!(hsl(0, 100%, 50%)), Vec3(255, 0, 0));
-	assert_eq!(Vec3!(hsl(60, 100%, 50%)), Vec3(255, 255, 0));
-	assert_eq!(Vec3!(hsl(120, 100%, 50%)), Vec3(0, 255, 0));
-	assert_eq!(Vec3!(hsl(180, 100%, 50%)), Vec3(0, 255, 255));
-	assert_eq!(Vec3!(hsl(240, 100%, 50%)), Vec3(0, 0, 255));
-	assert_eq!(Vec3!(hsl(300, 100%, 50%)), Vec3(255, 0, 255));
-	assert_eq!(Vec3!(hsl(360, 100%, 50%)), Vec3(255, 0, 0));
-
-	assert_eq!(Vec3!(hsl(0, 0%, 50%)), Vec3::dup(128));
-	assert_eq!(Vec3!(hsl(30, 100%, 0%)), Vec3::dup(0));
-	assert_eq!(Vec3!(hsl(30, 100%, 100%)), Vec3::dup(255));
-	assert_eq!(Vec3!(hsl(-30, 50%, 75%)), Vec3(223, 159, 191));
-	assert_eq!(Vec3!(hsl(390, 125%, 50%)), Vec3(255, 128, 0));
-
-	const HUE: f32 = 210.0;
-	const COLOR: Vec4<u8> = Vec4!(hsla(HUE, 50.0%, 25.0%, 1.0 / 2.0));
-	assert_eq!(COLOR, Vec4!(rgba(32, 64, 96, 0.5)));
-	assert_eq!(Vec3!(hsla(210, 50%, 25%, 0.5)), Vec3!(rgba(32, 64, 96, 0.5)));
-	assert_eq!(Vec3!(hsla(120, 100%, 50%, 0)), Vec3::ZERO);
-	assert_eq!(Vec4!(hsla(120, 100%, 50%, 0)), Vec4(0, 255, 0, 0));
-}
-
-#[test]
-fn test_fmt_parse() {
-	assert_eq!(format!("{}", Vec2(1, 2)).parse::<Vec2<i32>>().unwrap(), Vec2(1, 2));
-	assert_eq!(format!("{}", Vec3(-1, 0, 2)).parse::<Vec3<i32>>().unwrap(), Vec3(-1, 0, 2));
-	assert_eq!(format!("{}", Vec4(3, -4, 5, -6)).parse::<Vec4<i32>>().unwrap(), Vec4(3, -4, 5, -6));
-
-	let value = Vec3(1.25_f32, -2.5_f32, 0.125_f32);
-	let parsed: Vec3<f32> = format!("{value:E}").parse().unwrap();
-	assert_eq!(parsed, value);
-
-	assert_eq!("1,2".parse::<Vec2<i32>>().unwrap(), Vec2(1, 2));
-	assert_eq!("1, 2".parse::<Vec2<i32>>().unwrap(), Vec2(1, 2));
-	assert_eq!("Vec2(1,2)".parse::<Vec2<i32>>().unwrap(), Vec2(1, 2));
-	assert_eq!("Vec2(1, 2)".parse::<Vec2<i32>>().unwrap(), Vec2(1, 2));
-
-	assert_eq!("Vec2(1, 2".parse::<Vec2<i32>>(), Err(ParseVecError::SyntaxError));
-	let error = "Vec2 1".parse::<i32>().unwrap_err();
-	assert_eq!("Vec2 1, 2)".parse::<Vec2<i32>>(), Err(ParseVecError::ParseValue(error)));
-	assert_eq!("Vec2(".parse::<Vec2<i32>>(), Err(ParseVecError::SyntaxError));
-}
+#[cfg(test)]
+mod tests;
