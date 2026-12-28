@@ -19,7 +19,10 @@ impl<T> InitGuard<'_, T> {
 	}
 
 	#[inline]
-	fn finish(self) {}
+	fn finish(mut self) {
+		// The caller takes ownership of all elements on success.
+		self.initialized = 0;
+	}
 }
 
 impl<T> Drop for InitGuard<'_, T> {
@@ -152,5 +155,6 @@ fn parse_matrix_into<'a, T: FromStr>(s: &str, name: &str, dims: u32, values: &'a
 pub fn parse_matrix<T: FromStr, const N: usize>(s: &str, name: &str, dims: u32) -> Result<[T; N], ParseMatrixError<T::Err>> {
 	let mut values = [const { MaybeUninit::<T>::uninit() }; N];
 	parse_matrix_into(s, name, dims, &mut values)?;
+	// SAFETY: Success means every slot was initialized and the guard was disarmed.
 	Ok(values.map(|value| unsafe { value.assume_init() }))
 }
