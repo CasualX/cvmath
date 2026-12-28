@@ -158,11 +158,14 @@ impl<T: Float> Trace3<T> for Capsule3<T> {
 			}
 		}
 
-		if let Some(hit) = local_ray.trace(&Sphere(Point3::ZERO, self.radius)) {
+		// Only the outer half of each cap belongs to the capsule surface.
+		let start_cap = Sphere(Point3::ZERO, self.radius);
+		if let Some(hit) = start_cap.trace_filtered(&local_ray, |pt| pt.x <= T::ZERO) {
 			update(local_hit(ray, axis_dir, side_dir0, side_dir1, hit));
 		}
 
-		if let Some(hit) = local_ray.trace(&Sphere(Point3(axis_len, T::ZERO, T::ZERO), self.radius)) {
+		let end_cap = Sphere(Point3(axis_len, T::ZERO, T::ZERO), self.radius);
+		if let Some(hit) = end_cap.trace_filtered(&local_ray, |pt| pt.x >= axis_len) {
 			update(local_hit(ray, axis_dir, side_dir0, side_dir1, hit));
 		}
 

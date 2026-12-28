@@ -117,6 +117,13 @@ impl<T: Float> Trace2<T> for Circle<T> {
 	}
 
 	fn trace(&self, ray: &Ray2<T>) -> Option<Hit2<T>> {
+		self.trace_filtered(ray, |_| true)
+	}
+}
+
+impl<T: Float> Circle<T> {
+	// A capsule can reject the near intersection and still hit the far one.
+	pub(super) fn trace_filtered(&self, ray: &Ray2<T>, accept: impl Fn(Point2<T>) -> bool) -> Option<Hit2<T>> {
 		if self.radius == T::ZERO {
 			return None;
 		}
@@ -139,13 +146,17 @@ impl<T: Float> Trace2<T> for Circle<T> {
 
 		if t1 > ray.distance.min && t1 <= ray.distance.max {
 			let point = ray.at(t1);
-			let normal = (point - self.center) * (T::ONE / self.radius);
-			return Some(Hit2 { point, distance: t1, normal, index: 0, side: HitSide::Entry });
+			if accept(point) {
+				let normal = (point - self.center) * (T::ONE / self.radius);
+				return Some(Hit2 { point, distance: t1, normal, index: 0, side: HitSide::Entry });
+			}
 		}
 		if t2 > ray.distance.min && t2 <= ray.distance.max {
 			let point = ray.at(t2);
-			let normal = (self.center - point) * (T::ONE / self.radius);
-			return Some(Hit2 { point, distance: t2, normal, index: 0, side: HitSide::Exit });
+			if accept(point) {
+				let normal = (self.center - point) * (T::ONE / self.radius);
+				return Some(Hit2 { point, distance: t2, normal, index: 0, side: HitSide::Exit });
+			}
 		}
 		return None;
 	}

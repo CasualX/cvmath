@@ -35,6 +35,38 @@ fn test_trace_capsule_cap_exit_from_inside() {
 }
 
 #[test]
+fn test_trace_capsule_axial_exit() {
+	let capsule = Capsule2(Point2::ZERO, Vec2d::X * 4.0, 1.0);
+	let origin = Point2(2.0, 0.0);
+	for direction in [Vec2d::X, -Vec2d::X] {
+		let ray = Ray2(origin, direction, Interval(0.0, 3.0));
+		let hit = ray.trace(&capsule).unwrap();
+		assert_eq!(hit.side, HitSide::Exit);
+		assert_eq!(hit.distance, 3.0);
+		assert_eq!(hit.point, origin + direction * 3.0);
+		assert_eq!(hit.normal, -direction);
+	}
+}
+
+#[test]
+fn test_trace_capsule_clipped_entry() {
+	let capsule = Capsule2(Point2::ZERO, Vec2d::Y * 4.0, 1.0);
+	let mut ray = Ray2(Point2(0.0, -2.0), Vec2d::Y, Interval(0.0, 7.0));
+	let entry = ray.trace(&capsule).unwrap();
+	assert_eq!(entry.side, HitSide::Entry);
+	assert_eq!(entry.distance, 1.0);
+
+	ray.distance.min = 2.0;
+	let exit = ray.trace(&capsule).unwrap();
+	assert_eq!(exit.side, HitSide::Exit);
+	assert_eq!(exit.distance, 7.0);
+	assert_eq!(exit.point, Point2(0.0, 5.0));
+
+	ray.distance.max = 6.0;
+	assert!(ray.trace(&capsule).is_none());
+}
+
+#[test]
 fn test_trace_capsule_parallel_miss() {
 	let capsule = Capsule2(Point2(0.0, 0.0), Vec2(4.0, 0.0), 1.0);
 	let ray = Ray2 {
