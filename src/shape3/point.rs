@@ -10,7 +10,7 @@ pub const fn Point3<T>(x: T, y: T, z: T) -> Point3<T> {
 	Point3 { x, y, z }
 }
 
-/// Point3 constructor.
+/// Point constant.
 ///
 /// ```
 /// use cvmath::Point3;
@@ -23,9 +23,9 @@ pub const fn Point3<T>(x: T, y: T, z: T) -> Point3<T> {
 /// ```
 #[macro_export]
 macro_rules! Point3 {
-	($value:expr) => {
-		$crate::Point3 { x: $value, y: $value, z: $value }
-	};
+	($value:expr) => {const {
+		$crate::Point3::dup($value)
+	}};
 	() => {
 		$crate::Point3::ZERO
 	};

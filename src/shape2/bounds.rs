@@ -16,7 +16,7 @@ pub const fn Bounds2<T>(mins: Point2<T>, maxs: Point2<T>) -> Bounds2<T> {
 	Bounds2 { mins, maxs }
 }
 
-/// Bounds2 constructor.
+/// Bounds2 constant.
 ///
 /// ```
 /// use cvmath::{Bounds2, Point2};
@@ -31,18 +31,18 @@ pub const fn Bounds2<T>(mins: Point2<T>, maxs: Point2<T>) -> Bounds2<T> {
 /// ```
 #[macro_export]
 macro_rules! Bounds2 {
-	($x_min:expr, $y_min:expr, $x_max:expr, $y_max:expr $(,)?) => {
+	($x_min:expr, $y_min:expr, $x_max:expr, $y_max:expr $(,)?) => {const {
 		$crate::Bounds2 {
 			mins: $crate::Point2 { x: $x_min, y: $y_min },
 			maxs: $crate::Point2 { x: $x_max, y: $y_max },
 		}
-	};
-	($mins:expr, $maxs:expr $(,)?) => {
+	}};
+	($mins:expr, $maxs:expr $(,)?) => {const {
 		$crate::Bounds2 {
-			mins: $crate::Point2 { x: $mins, y: $mins },
-			maxs: $crate::Point2 { x: $maxs, y: $maxs },
+			mins: $crate::Point2::dup($mins),
+			maxs: $crate::Point2::dup($maxs),
 		}
-	};
+	}};
 	() => {
 		$crate::Bounds2::ZERO
 	};

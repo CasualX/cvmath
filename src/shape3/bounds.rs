@@ -33,18 +33,18 @@ pub const fn Bounds3<T>(mins: Point3<T>, maxs: Point3<T>) -> Bounds3<T> {
 /// ```
 #[macro_export]
 macro_rules! Bounds3 {
-	($x_min:expr, $y_min:expr, $z_min:expr, $x_max:expr, $y_max:expr, $z_max:expr $(,)?) => {
+	($x_min:expr, $y_min:expr, $z_min:expr, $x_max:expr, $y_max:expr, $z_max:expr $(,)?) => {const {
 		$crate::Bounds3 {
 			mins: $crate::Point3 { x: $x_min, y: $y_min, z: $z_min },
 			maxs: $crate::Point3 { x: $x_max, y: $y_max, z: $z_max },
 		}
-	};
-	($mins:expr, $maxs:expr $(,)?) => {
+	}};
+	($mins:expr, $maxs:expr $(,)?) => {const {
 		$crate::Bounds3 {
-			mins: $crate::Point3 { x: $mins, y: $mins, z: $mins },
-			maxs: $crate::Point3 { x: $maxs, y: $maxs, z: $maxs },
+			mins: $crate::Point3::dup($mins),
+			maxs: $crate::Point3::dup($maxs),
 		}
-	};
+	}};
 	() => {
 		$crate::Bounds3::ZERO
 	};
